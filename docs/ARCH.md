@@ -1,5 +1,7 @@
 # Architecture Document: Pinster
 
+**0.1.1 release amendment:** The reviewed implementation adds `webNavigation` for bounded recovery after direct external bookmark navigation. See the [accepted recovery contract](../agents/morpheus/bookmark-decision.md) and [final code/package review](../agents/morpheus/bookmark-release.md). It retains the original pin, opens one ordinary destination tab, then attempts Back or a guarded last-good-URL reload; volatile state may be lost. Redirects/history/already-off-host sources stay outside recovery. Session-only classified intents resume after interruption; there is no blanket off-host polling or added `tabs`/`history`/`debugger` permission. The baseline design body below retains its earlier planning context.
+
 - **Status:** Implemented local candidate; bounded QA/security/UX and [final code/package review](../agents/morpheus/phase2-review.md) passed; native/manual acceptance pending
 - **Author:** Morpheus
 - **Last Updated / official documentation checked:** 2026-12-02

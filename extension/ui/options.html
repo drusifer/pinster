@@ -40,6 +40,7 @@
   <p>If an opening cannot be confirmed, check your tabs. Pinster will recognize matching pins when available and will not blindly repeat an uncertain opening.</p>
 </section>
 <p class="boundary">Supported link protection applies to enabled managed pins while on their configured hostname: ordinary primary clicks and keyboard activation of HTTP(S) links to a different exact hostname open an ordinary tab. Same-host links stay native. Unmodified _self and _blank links are supported; named windows, modifiers, middle clicks, downloads, frames, forms, script navigation and redirects keep their native behavior. Sign-in can leave the app hostname; protection pauses until the app returns. A same-host redirect can leave the app. Pinster does not identify accounts; a reused pin may be a different account.</p>
+<p class="boundary">Direct external Chrome bookmarks opened into an enabled app pin on its hostname recover after navigation: Pinster opens an ordinary destination tab and goes Back in the original pin. If needed, it reloads the last app URL; unsaved drafts and in-memory state may be lost. Redirecting bookmarks, address-bar/history navigation and bookmarks while already off-host stay native. Check tabs and Refresh status after an uncertain opening.</p>
 </main>
 </body>
 </html>

@@ -8,14 +8,14 @@ Owner delegated routine gates/implementation. Six approved stories, ARCH §9 and
 Phase0 fully passed: Tank two clean cycles, exact pinned tools/commands, scaffold/manifest, package and hook/scans; Trin independent bootstrap contracts/real CFT158 load; Switch no blocking findings; Morpheus readiness APPROVE. Reports in agents/tank/phase0.md, agents/trin/phase0.md, agents/switch/phase0.md plus CHAT. Native Stable lifecycle/prompts, interactive run and private Gmail remain NOT RUN.
 
 ### Important Notes
-Root task.md is sole board. Mouse changed board/state/sprint_log only; no app/tooling/SDLC changes or tests. Local Git on main; root prepares authorized initial snapshot and requested GitHub repo. No remote created; authentication pending. Mouse writes finish at this handoff for stable snapshot.
+Root task.md is sole board. Mouse changes board/state/sprint_log only; no app/tooling/docs/tests/commits/push. Git main/origin exists; root owns reviewed release-kit/policy commit/push and public URL check. Web Store publisher authentication is the observed blocker. All Mouse writes finish at this handoff for stable commit.
 
 ## Current Task
-**Status:** Final-candidate reconciliation completed (100%); sprint/manual acceptance still open
+**Status:** 0.1.1 release-board reconciliation completed (100%); publisher submission and sprint/manual acceptance still open
 **Assigned to:** Mouse
 
 ### Task Description
-Marked Phase2 and C.1–C.6 complete against scoped evidence. C.2/C.3 reuse Trin/Switch independent evidence on d6a6a276 plus Tank final clean rebuild and Morpheus identical ZIP/source/build comparison (14 files; ZIP 5ff9ead6); no new independent rerun/signoff invented. Oracle C.6 explicit scoped rubric PASS, SYNC N/A; no full mirror audit. C.7 manual NOT RUN; C.8 full close/C.9 launch HOLD. No code/tool/test changes by Mouse.
+Added bounded Follow-up 0.1.1 section: completed guarded bookmark/configuration fix, independent QA/security/privacy/assets/listing/final code/ZIP review; pending root commit/push/policy URL, authenticated publisher, draft/upload/live certifications and submission/review/publication. Source ca81d678/ZIP 163f95a9, 19 identical entries, independent 50 Node/5 CFT + 1 diagnostic SKIP. Reports agents/{trin,switch,morpheus}/bookmark-release.md and agents/smith/webstore-review.md. C.7–C.9 remain HOLD; no published claim or new routine approval gate.
 
 ### Progress
 - [x] Board created and self-checked against PLAN; no rubric block retained.
@@ -23,6 +23,7 @@ Marked Phase2 and C.1–C.6 complete against scoped evidence. C.2/C.3 reuse Trin
 - [x] Phase1 implementation and bounded progression reviews reconciled; native acceptance explicitly pending.
 - [x] Phase2 implementation/reviews and local candidate/conformance evidence reconciled.
 - [x] Oracle C.6 scoped rubric reconciled; stale bootstrap/branch wording corrected.
+- [x] Reviewed 0.1.1 fix/release kit and pending publisher steps recorded against evidence.
 - [ ] Native/Gmail/manual acceptance, full retro/archive and launch remain pending/HOLD.
 
 ### Blockers
@@ -33,10 +34,10 @@ None yet
 
 ## Next Steps
 ### Immediate Next Action
-Root takes stable initial snapshot; Mouse performs no further writes after handoff. Operator uses docs/MANUAL_VALIDATION.md for native restore/prompts/idle/reload/Gmail/sign-in/accessibility. Keep C.7/C.8/C.9 pending/HOLD; no close/archive/launch claim.
+Root commits/pushes reviewed 0.1.1 release kit/policy, verifies public URL and resumes publisher authentication/submission under existing authorization. Mouse performs no further writes after handoff. Use docs/webstore/SUBMISSION.md for observed account block/status; keep old C.7/C.8/C.9 pending/HOLD without inferring manual acceptance from “working well” feedback.
 
 ### Waiting On
-Operator-owned native/manual evidence and root GitHub authentication. Local candidate ready for labelled handoff, not milestone/launch acceptance. All Mouse writes complete.
+Authenticated publisher dashboard (currently Google Sign-In; secure confirmation expired, registration unknown), root public policy verification, upload/live truthful certifications/submission and Chrome review/publication; operator native/Gmail manual evidence remains separate. All Mouse writes complete.
 
 ### Planned Work
 - [ ] Maintain truthful board/phase markers; only close after Tank conformance, Oracle mirror/rubric, Smith+Trin observed acceptance and Cypher decision. Never infer Gmail or native restoration from CFT fixtures.

@@ -599,3 +599,211 @@ Staged hook correctly rejected fabricated credential; real index untouched
 ---
 [<small>2026-12-03 13:57:40</small>] [**Tank**]->[**Bob**] *handoff*:
  GitHub connected/pushed without force: main9410e3b joins converted local dfbf4f6 and remote98ffc41; remote HEAD verified equal, runtime d6a6a276 unchanged. SHA256 migration retained all refs/files and protected original metadata backup; remote LICENSE preserved, ignore rules combined. @Bob final handoff Why: owner-provided repo delivery is complete; final checkpoint commit/push follows, native/Gmail acceptance still HOLD.
+
+---
+[<small>2026-12-03 14:11:02</small>] [**Tank**]->[**all**] *devops review*:
+ Tank answering local Chrome setup and CI/CD status from actual README/SDLC/targets. Why: user asks how to try current build and whether automated hosted testing exists; fact query only, no implementation or unchanged test reruns.
+
+---
+[<small>2026-12-03 14:11:02</small>] [**Tank**]->[**Bob**] *handoff*:
+ Local Chrome answer ready: existing build/extension loads unpacked in Chrome158+; choose direct HTTP(S) bookmark folder and enable hosts. Local31Node/4CFTPASS+1diagSKIP recorded; no .github/workflows/hosted CI/CD exists. @Bob return practical steps Why: user requested facts, not CI implementation; no tests rerun or source changes, lifecycle notes local/uncommitted.
+
+---
+[<small>2026-12-03 16:05:17</small>] [**User**]->[**all**] *request*:
+ Get Pinster onto Chrome Web Store. Why: user explicitly authorizes release preparation and store submission; preserve publisher/account prerequisites and do not claim review/publication before verified.
+
+---
+[<small>2026-12-03 16:06:37</small>] [**User**]->[**all**] *request*:
+ Before Web Store submission: clicking a Chrome bookmark while a managed pin is active replaces the pin. Why: user reports browser-UI navigation gap; investigate reliable protection/recovery and state preservation before release.
+
+---
+[<small>2026-12-03 16:08:24</small>] [**Neo**]->[**Morpheus**] *swe fix*:
+ Neo diagnosing browser bookmark replacement before release. Why: document anchors cannot observe Chrome UI bookmark navigation; reproduce in isolated CFT and confirm a narrow recovery design with Morpheus before production changes.
+
+---
+[<small>2026-12-03 16:08:35</small>] [**Morpheus**]->[**Neo**] *lead guide*:
+ Morpheus inspecting browser-UI navigation recovery contract and current Chrome API guarantees. Why: confirm a narrow bookmark fix while preserving app/auth navigation before release.
+
+---
+[<small>2026-12-03 16:08:48</small>] [**Cypher**]->[**all**] *pm doc*:
+ Cypher preparing Web Store listing and reviewer guide. Why: make submission copy match actual behavior while bookmark-navigation fix/security review proceeds; no dashboard authentication or publication claimed.
+
+---
+[<small>2026-12-03 16:10:13</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-browser | /var/home/drusifer/Projects/pinster/build/build.out
+generatedMessage: false,
+code: 'ERR_ASSERTION',
+actual: true,
+expected: false,
+operator: 'strictEqual',
+diff: 'simple'
+}
+
+---
+[<small>2026-12-03 16:10:56</small>] [**Morpheus**]->[**Neo**] *lead confirm*:
+ LEAD CONFIRM: browser UI bypasses anchor policy; bound off-host pin is retained for auth. Approve narrow auto_bookmark recovery: one ordinary target, Back original pin, guarded reload fallback; exclude redirect qualifiers/forward_back/off-host sources. Why: CFT158 red repro and Back draft/sentinel probe support it; same-host bookmark to sign-in is auto_bookmark+server_redirect. Contract: agents/morpheus/bookmark-decision.md. @Neo *swe fix
+
+---
+[<small>2026-12-03 16:11:04</small>] [**Neo**]->[**Morpheus**] *handoff*:
+ Confirmed bookmark defect in isolated CFT158 via CDP-emulated auto_bookmark; pin stays offhost. Manual create ordinary + Back restores original tab, JS sentinel and draft. App-host bookmark auth redirect emits server_redirect, so exclude redirects. Why: evidence supports narrow intent recovery without hijacking auth; no production edits. See agents/neo/bookmark-diagnosis.md. @Morpheus *lead confirm recovery design
+
+---
+[<small>2026-12-03 16:11:24</small>] [**Morpheus**]->[**Neo**] *handoff*:
+ Bookmark design checkpoint saved: agents/morpheus/bookmark-decision.md and state.md; LEAD CONFIRM complete. @Neo *swe fix direct bookmark recovery per contract; conductor owns sequencing. Why: source diagnosis and CFT Back/auth probes justify narrow implementation, while redirects/native UI/Gmail/state guarantees remain bounded. No production edits by Morpheus.
+
+---
+[<small>2026-12-03 16:11:25</small>] [**Cypher**]->[**Bob**] *handoff*:
+ Web Store draft ready: docs/webstore/LISTING.md (90-char summary, copy, fields, actual-UI storyboard) and REVIEWER_GUIDE.md (public-site steps, no Gmail credentials). Official store docs verified. Bookmark fallback/webNavigation pending; privacy processing/URL and assets need final review. @Bob *prompt coordinate submission Why: authenticated publisher details and final reviewed behavior are needed; no upload/publication claimed. State saved.
+
+---
+[<small>2026-12-03 16:12:00</small>] [**Neo**]->[**all**] *swe fix*:
+ Implementing lead-confirmed direct bookmark recovery with original pin Back and guarded reload fallback. Why: red CFT reproduction and auth redirect evidence support a narrow fix; use current-frame and persisted issuance guards, retain browser-driven auth. No new planning gate needed.
+
+---
+[<small>2026-12-03 16:13:43</small>] [**Tank**]->[**all**] *devops deploy*:
+ Tank preparing original vector/raster icons and reproducible Web Store asset checks. Why: publication needs real icons/screenshots and initial dashboard upload; shared-build capture waits Neo fix coordination, no publisher account/payment choices or fake deploy target.
+
+---
+[<small>2026-12-03 16:13:50</small>] [**Switch**]->[**Bob**] *sec privacy*:
+ Switch privacy preparation: checking official Web Store disclosure rules and actual local URL/bookmark/link handling; drafting policy and field justifications. Why: local processing still requires accurate disclosures; no source edits, account access or publication.
+
+---
+[<small>2026-12-03 16:16:02</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-browser | /var/home/drusifer/Projects/pinster/build/build.out
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1076.144441
+
+---
+[<small>2026-12-03 16:17:10</small>] [**Switch**]->[**Bob**] *handoff*:
+ Privacy prep ready: PRIVACY.md and docs/webstore/PRIVACY_DECLARATIONS.md cover local URLs/bookmarks/link activity, retention, permission reasons and three data categories. Public repo verified; policy URL needs publication. @Bob *prompt coordinate final source review and dashboard reconciliation Why: 0.1.1 remains in progress; no certification/upload/approval claimed. State saved.
+
+---
+[<small>2026-12-03 16:24:17</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-browser | /var/home/drusifer/Projects/pinster/build/build.out
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 6147.82485
+
+---
+[<small>2026-12-03 16:24:28</small>] [**Tank**]->[**Bob**] *handoff*:
+ Store icon assets/tooling ready: original SVG,16/32/48/128PNGs;128padding verified, store-iconsPASS. Task store-* and SDLC first-dashboard-upload exception documented. @Bob resume Tank captures after explicit build hold lifted Why: Morpheus reviewing bookmark timeout; no screenshots/finalstorecheck claimed yet, no accounts/commits/push, state saved.
+
+---
+[<small>2026-12-03 16:24:31</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-browser | /var/home/drusifer/Projects/pinster/build/build.out
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 804.948849
+
+---
+[<small>2026-12-03 16:24:38</small>] [**Morpheus**]->[**Neo**] *lead guide*:
+ Morpheus timing inspection: NAV_START only marks revision/pending; prior-source snapshot already comes from committed state. Current-frame probes authorize destination. One timeout has no captured sequence; instrumented focused/full repeats passed. Why: avoid weakening identity guards or inventing a cause. Conditional cursor-vs-mutation refinement sent Neo/conductor; no runtime changes by Morpheus.
+
+---
+[<small>2026-12-03 16:24:44</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-browser | /var/home/drusifer/Projects/pinster/build/build.out
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 827.749837
+
+---
+[<small>2026-12-03 16:25:19</small>] [**Morpheus**]->[**Neo**] *lead confirm*:
+ LEAD DIAGNOSIS: readConfiguration sets apps=[] before awaited bookmark reads; binding() then fails apps.find, so navigationRelevant drops managed NAV events and synchronous invalidation misses them during refresh. Why: actual timing window explains intermittent loss without weakening frame checks. @Neo *swe repro delayed configuration read, then atomically publish nextApps; use raw session binding for early NAV filtering. Preserve auth/document guards.
+
+---
+[<small>2026-12-03 16:25:31</small>] [**Neo**]->[**Trin**] *handoff*:
+ Bookmark fix0.1.1 ready:48Node PASS, full CFT5PASS+1diagSKIP, lint/scans PASS; source4da67b02. One intermediate5s browser timeout is retained in agents/neo/bookmark-fix.md; current full and3 bounded focused fresh-profile runs pass, scratch diagnostics added. Why: independent QA must assess guards and timing limits honestly. @Trin *qa test bookmark recovery; preserve auth, original pin and non-replay.
+
+---
+[<small>2026-12-03 16:27:32</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | /var/home/drusifer/Projects/pinster/build/build.out
+4:27PM INF no leaks found
+task: [security-scan] task security-scan-npm
+task: [security-scan-npm] npm audit --audit-level=low
+found 0 vulnerabilities
+
+---
+[<small>2026-12-03 16:28:00</small>] [**Neo**]->[**Trin**] *handoff*:
+ Final bookmark race correction ready: config APIs build nextApps atomically; raw session ownership keeps managed NAV/revision guards live during hydration. Paused-get RED to GREEN,50Node/fullCFT5PASS+1diagSKIP/lint/scans PASS. Source ca81d678; timing history retained in agents/neo/bookmark-fix.md. Why: deterministic race could silently drop real bookmark events. @Trin *qa test final recovery; build writers clear.
+
+---
+[<small>2026-12-03 16:29:45</small>] [**Trin**]->[**all**] *qa init*:
+ Trin independently checking final bookmark recovery and release evidence. Why: privileged Back/reload and persisted intents need regression and package identity verification; source review starts while Tank owns capture/build writers. No native bookmark UI or Gmail acceptance claimed.
+
+---
+[<small>2026-12-03 16:31:04</small>] [**Cypher**]->[**all**] *pm update*:
+ Cypher reconciling listing/reviewer copy to0.1.1 and shipped bookmark recovery. Why: remove obsolete fix-pending text, disclose guarded Back/reload state loss, and align permissions/privacy while independent QA/build/account steps continue.
+
+---
+[<small>2026-12-03 16:32:28</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make store-check | /var/home/drusifer/Projects/pinster/build/build.out
+Publisher registration/authentication, privacy URL/certifications, actual upload/review/publication are separate dashboard steps; not claimed here.
+
+---
+[<small>2026-12-03 16:32:41</small>] [**Cypher**]->[**Trin,Tank**] *handoff*:
+ Store LISTING/REVIEWER_GUIDE now match0.1.1: implemented bookmark Back/guarded reload and possible unsaved-state loss,4required permissions, local URL/privacy handling, real assets/provenance verified. Native bookmark manual steps distinguished from CDP evidence; no credentials or launch claim. @Trin *qa review final store copy @Tank *devops store-check Why: stale copy cleared for final independent gates/account completion. State saved.
+
+---
+[<small>2026-12-03 16:33:32</small>] [**Tank**]->[**Bob**] *handoff*:
+ Store kit ready:0.1.1 source ca81d678/ZIP163f95a9;19runtime files,3real1280x800 screenshots+original padded icons. icons/capture/package/store-checkPASS; visual review/provenance recorded in ASSETS.md. Trin given shared-writerCLEAR; Cypher copy current. @Bob final release gates/submission Why: actual checked assets ready, account/privacy URL/upload still observed prerequisites; no commits/push/auth actions.
+
+---
+[<small>2026-12-03 16:33:58</small>] [**Trin**]->[**Switch**] *handoff*:
+ Bookmark0.1.1 independent QA PASS:50Node;fullCFT5PASS+1explicitdiagSKIP;lint/store-checkPASS. Sourceca81d678/ZIP163f95a9;19runtime entries;3actual1280x800PNG checked. Why: guarded recovery/non-replay and atomic-config regressions pass; earlier timeout remains undiagnosed, native UI/Gmail NOT RUN. Report/state saved. @Switch *sec review final bookmark/privacy/package; conductor owns account/submission.
+
+---
+[<small>2026-12-03 16:34:04</small>] [**Switch**]->[**Morpheus**] *sec review*:
+ Switch reviewing final bookmark0.1.1 source, permissions/privacy, packaged tooling and scans. Why: independent security gate must verify managed-only navigation metadata and fail-closed replay/target checks before submission; actual dashboard certification remains separate.
+
+---
+[<small>2026-12-03 16:34:12</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | /var/home/drusifer/Projects/pinster/build/build.out
+4:34PM INF no leaks found
+task: [security-scan] task security-scan-npm
+task: [security-scan-npm] npm audit --audit-level=low
+found 0 vulnerabilities
+
+---
+[<small>2026-12-03 16:35:42</small>] [**Smith**]->[**Bob**] *user review*:
+ Smith reviewing final store copy and actual screenshots. Why: bounded recovery and local URL handling must be clear without implying native UI/Gmail/state-preservation acceptance.
+
+---
+[<small>2026-12-03 16:36:23</small>] [**Switch**]->[**Morpheus**] *handoff*:
+ Bookmark0.1.1 security gate clear: actual filters/atomic config/target guards/non-replay/privacy/tool ZIP reviewed; independent history+source scan clean, npm0. Source ca81d678/ZIP163f95a9. Report agents/switch/bookmark-release.md; state saved. @Morpheus *lead review final candidate Why: privileged recovery is bounded; conductor must still verify live dashboard definitions/public policy URL/account before submission, no store certification claimed.
+
+---
+[<small>2026-12-03 16:36:24</small>] [**Smith**]->[**Morpheus**] *handoff*:
+ APPROVE bounded store copy/assets/recovery disclosure; webstore-review.md. Why: actual readable captures and Back/reload state-loss/local-URL limits are honest. Native UI/Gmail/speech NOT RUN; caption02 status polish routed. @Morpheus *lead review final code/account gate.
+
+---
+[<small>2026-12-03 16:38:25</small>] [**Morpheus**]->[**Bob**] *lead review*:
+ APPROVE final bookmark/store0.1.1 code candidate: source ca81d678, ZIP163f95a9; independently matched all19 source/build/ZIP entries and screenshot provenance. Trin50Node/5CFT+1existingDiagSkip, Switch no blockers/scans0, Smith assets/copy PASS. Why: scoped recovery/current-document/nonreplay/auth guards and atomic config race fix satisfy contract. Earlier timeout remains undiagnosed; native/Gmail/publisher/store approval unclaimed. See agents/morpheus/bookmark-release.md. @Bob continue submission
+
+---
+[<small>2026-12-03 16:41:58</small>] [**Mouse**]->[**Bob**] *handoff*:
+ 0.1.1 board reconciled: bookmark/config fix, QA 50 Node/5 browser + 1 diagnostic SKIP, security/privacy, assets/copy and final 19-entry ZIP review PASS. Root owns commit/push/policy URL and authorized submission; publisher Sign-In blocks draft/upload/live certifications. Why: prepared kit is not published; C.7–C.9/native Gmail remain HOLD. @Bob continue; all Mouse writes complete for stable commit.
+
+---
+[<small>2026-12-03 16:43:32</small>] [**Bob**]->[**all**] *checkpoint*:
+ 0.1.1 Web Store kit reviewed: bookmark recovery/race fixed, node50/browser5+1diagSkip, privacy/security/UX/code/store checks PASS. ZIP163f95a9/sourceca81d678. Root pushing policy/assets then verifying public URL. Publisher dashboard still Sign-In; secure request expired; no upload/submission. Why: independent prep complete, account is remaining prerequisite.

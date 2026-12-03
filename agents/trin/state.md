@@ -1,6 +1,9 @@
 # Trin State
 
 ## Context
+- 2026-12-03 Bookmark0.1.1 independent QA PASS for automated candidate progression; full report `agents/trin/bookmark-release.md`. After Tank writer CLEAR, independently ran50/50Node (2bootstrap/3unit/45integration), CFT5PASS+1explicit optionalDiagnosticSKIP, lintPASS/store-checkPASS. Sourceca81d678797593ba6dc5ab54bb348f78b576e77eb97904f09cd40172c94914bb; final19-entry ZIP163f95a9944ba5f6057089cf4416d5dfaeda42bfea47aa08d2bf46a34c500459. All3 actual1280×800 store PNGs independently viewed; icon sizes/provenance/package bytes checked.
+- Inspected actual bookmark recovery/controller/worker/state/policy and17recovery+2config race contracts. Browser CDP-emulates auto_bookmark, not native bookmark UI; one active ordinary destination/sourcewindow, original pinID, BFCache sentinel/draft, redirect-to-auth native PASS. Adapter fallback/replay/revoke/move/stale/worker hydration/route/expiry/unmanaged guards PASS; atomic configuration snapshot race tests PASS. Earlier author's5s timeout remains undiagnosed, no recurrence in independent full run; no speculative runtime changes/optionalCDP experiment.
+- No runtime/test/tool edits or commits/push by Trin. Own report/state plus bobp CHAT/diagram; preserve concurrent Neo/Tank/Cypher/Switch/root changes. Cypher corrected initial stale0.1.0/pending store prose; final copy independently read/aligned, minor screenshot02caption requested (Restore is below crop; show availability/status only). Native UI/prompts/lifecycle/Gmail acceptance still NOT RUN; publisher authentication/upload/public policy/certifications remain external/root-owned. Codex TES unsupported.
 - 2026-12-03 Phase2 independent QA PASS for bounded code progression; full evidence/AC limits in `agents/trin/phase2.md`. Independently ran node31/31 (2 bootstrap,3 unit,26 integration), browser4PASS/1explicit optional diagnosticSKIP, lintPASS. Source hashd6a6a2763e68a3b0b60ef0908166b589fe2c0b51168b059ac1b1ead69f10e8af; CFT158.0.8127.107 Linuxx64/Puppeteer26.0.0, extension0.1.0/minimum158.
 - Reviewed shipped links/registration/content/controller/worker and meaningful forbidden-create/non-replay/race tests; source tabId vs openedTabId regression retained. Real-input links preserve URL/draft/runtime/navigation sentinel and open active unpinned destination in source window; same-host/auth redirect/native exclusions/recovery/worker-close fixture PASS. No blocking defect found. Browser grants/fault injection are scratch-only and not native prompts/real uncertainty evidence.
 - No production/test edits for Phase2; report/state plus bobp-generated CHAT/diagram changed. Entire project remains broadly untracked; no commits/remotes/publication. Native Stable/Gmail acceptance remains pending; excluded download/form/window.open/context-menu/browserUI and full recovery accessibility go to Smith/manual evidence.
@@ -14,16 +17,16 @@
 - No production/test source edited, commits/remotes/publication. Trin reports/state and ignored QA scratch only; repository still broadly untracked. LESSONS absent. Codex trace-annotate unsupported; no TES.
 
 ## Current Task
-- **Status:** Complete,100% — independent automated Phase2 QA/report. Full milestone UAT pending external native evidence.
+- **Status:** Complete,100% — independent bookmark recovery/release package automated QA/report. Full milestone/native UAT pending external evidence.
 - **Assigned to:** Trin.
-- **Progress:** Read protocol/specs/actual Phase2 code/tests; meaningful assertions checked; independent node/browser/lint passed; bounded per-AC report saved. Earlier Phase1 evidence retained below/context.
+- **Progress:** Read protocol/specs/lead contract/actual final bookmark code/tests; independently passed Node/browser/lint/store-check and inspected store screenshots/ZIP; report saved. Earlier phase evidence retained.
 - **Blockers:** No actionable code defect found in exercised scope. Native lifecycle/prompts block milestone acceptance, not safe code progression.
-- **Consultations:** Neo report reviewed; Switch security gate next, Smith UX and Morpheus architecture follow.
+- **Consultations:** Neo/lead evidence reviewed; coordinated Tank writer hold/clear. Switch security gate next, then Morpheus final code; native/Smith acceptance remains scoped.
 
 ## Next Steps
-1. Switch reads `agents/trin/phase2.md`, `agents/neo/phase2.md`, current source and task2.S; review document/grant authorization, replay/storage/concurrency/rendering and scans.
-2. Smith exercises Phase2 recovery keyboard/focus/announcements/copy fallback and native exclusions; Morpheus reviews after security and UX. Mouse updates board with scoped evidence, retaining pending native milestone acceptance.
-3. When native testing is available, use TEST_STRATEGY and same-profile startup restore on/off/delayed, prompt deny/grant/revoke/regrant/restart, idle worker/reload/update; record actual browser/package identity. Never touch owner's real profile/private Gmail to manufacture acceptance.
-4. Gmail/sign-in requires operator-owned session and remains NOT RUN until observed. Do not rerun unchanged suites absent change/new concern. Broad-CDP diagnostic remains optional and was not rerun.
+1. Switch reads `agents/trin/bookmark-release.md`, `agents/neo/bookmark-fix.md`, lead contract and current final source/package; review document/grant authorization, Back/reload/replay/storage/concurrency/privacy and scans. Morpheus code review follows; source changes invalidate screenshot provenance and require applicable rechecks.
+2. Conductor/Cypher reconcile final Web Store docs, policy URL and authenticated dashboard access before upload; preserve native NOT RUN and historical timeout limits. No runtime defect is outstanding from Trin's exercised scope. No rerun unchanged suites without new change/concern.
+3. Smith exercises recovery keyboard/focus/announcements/copy fallback and native exclusions when available. Mouse updates board with scoped evidence, retaining pending native milestone acceptance.
+4. When native testing is available, use TEST_STRATEGY/MANUAL_VALIDATION for real bookmark UI and same-profile startup restore on/off/delayed, prompt deny/grant/revoke/regrant/restart, idle worker/reload/update; record actual browser/package identity. Never touch owner's real profile/private Gmail to manufacture acceptance. Gmail/sign-in requires operator-owned session and remains NOT RUN until observed. Broad-CDP diagnostic remains optional and was not rerun.
 
 *Last updated:2026-12-03*

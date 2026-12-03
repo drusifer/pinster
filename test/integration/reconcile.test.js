@@ -185,6 +185,34 @@ test('unrelated ordinary-tab navigation does not clear working app content autho
   assert.deepEqual(invalidated, []);
 });
 
+test('managed navigation remains relevant while configuration APIs are awaited', async () => {
+  const f = fixture({ tabs: [{ id: 7, windowId: 1, pinned: true, index: 0, url: 'https://app.test/a' }] }), c = f.make();
+  await c.dispatch('BOOT');
+  let entered, resume;
+  const paused = new Promise(resolve => { entered = resolve; });
+  const get = f.chrome.bookmarks.get;
+  f.chrome.bookmarks.get = async id => { entered(); await new Promise(resolve => { resume = resolve; }); return get(id); };
+  const status = c.status(); await paused;
+  try { assert.equal(c.navigationRelevant(7), true, 'A config read must not temporarily hide a managed pin'); }
+  finally { resume(); await status; }
+});
+
+test('navigation during hydrated configuration read invalidates a persisted recovery before Back', async () => {
+  const f = fixture({ tabs: [{ id: 7, windowId: 1, pinned: true, index: 0, url: 'https://app.test/a' }] });
+  await f.make().dispatch('BOOT');
+  const binding = Object.values(f.data.session.pinsterState.bindings)[0];
+  f.data.session.pinsterState.bookmarkRecoveries.test = { tabId: 7, windowId: 1, definitionKey: binding.definitionKey, bindingEpoch: binding.epoch,
+    documentId: 'destination', url: 'https://external.test/', returnURL: 'https://app.test/a', phase: 'opened', createdAt: 0 };
+  f.chrome.webNavigation = { getFrame: async () => ({ documentId: 'destination', url: 'https://external.test/', documentLifecycle: 'active' }) };
+  f.chrome.tabs.goBack = async id => { f.calls.push(['back', id]); };
+  let entered, resume;
+  const paused = new Promise(resolve => { entered = resolve; }); const get = f.chrome.bookmarks.get;
+  f.chrome.bookmarks.get = async id => { entered(); await new Promise(resolve => { resume = resolve; }); return get(id); };
+  const c = f.make(), status = c.status(); await paused;
+  c.invalidate('NAV_START', { tabId: 7, frameId: 0 }); resume(); await status;
+  assert.deepEqual(f.calls, []);
+});
+
 test('permission revocation waking a suspended worker invalidates the hydrated content binding', async () => {
   const f = fixture({ tabs: [{ id: 7, windowId: 1, pinned: true, index: 0, url: 'https://app.test/a' }] });
   await f.make().dispatch('BOOT'); f.access.clear(); const invalidated = [];

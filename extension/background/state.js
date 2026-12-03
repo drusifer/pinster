@@ -1,5 +1,5 @@
 export function emptySession() {
-  return { schemaVersion: 1, epoch: 0, bindings: {}, suppressions: {}, startupObservation: {}, mutations: {}, linkRequests: {} };
+  return { schemaVersion: 1, epoch: 0, bindings: {}, suppressions: {}, startupObservation: {}, mutations: {}, linkRequests: {}, navigation: {}, bookmarkRecoveries: {} };
 }
 
 export async function loadState(chrome) {
@@ -7,6 +7,7 @@ export async function loadState(chrome) {
   const saved = session.pinsterState;
   const valid = saved?.schemaVersion === 1 && ['bindings', 'suppressions', 'startupObservation', 'mutations', 'linkRequests'].every(key => saved[key] && typeof saved[key] === 'object' && !Array.isArray(saved[key]));
   const state = valid ? saved : emptySession();
+  for (const key of ['navigation', 'bookmarkRecoveries']) if (!state[key] || typeof state[key] !== 'object' || Array.isArray(state[key])) state[key] = {};
   for (const mutation of Object.values(state.mutations)) if (mutation.state === 'issued') mutation.state = 'unknown';
   return { folderId: typeof local.folderId === 'string' ? local.folderId : null, state };
 }

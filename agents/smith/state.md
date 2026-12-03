@@ -1,6 +1,7 @@
 # Agent State
 
 ## Context
+- 2026-12-03 Web Store bounded review: APPROVE listing/assets/recovery disclosure; report webstore-review.md. Viewed all three actual PNGs and icon locally; copy/provenance/readme/manual agree on bounded direct-bookmark Back/guarded reload with possible unsaved-state loss, broad webNavigation/local URLs and exact-host access. Source ca81d678797593ba6dc5ab54bb348f78b576e77eb97904f09cd40172c94914bb / ZIP163f95a9944ba5f6057089cf4416d5dfaeda42bfea47aa08d2bf46a34c500459. No new runtime acceptance or rerun tests; native UI/Gmail/lifecycle/screen-reader speech not verified. Conductor owns screenshot02 availability/status caption correction, final code gate and account/submission. Smith only added report/updated state/chat; shared worktree has other personas' release changes; no commits/push.
 - Owner delegated routine implementation/review gates; main conductor handles init/personas. Planning Gate1/Gate2 approvals retained in story-gate1.md / architecture-review.md.
 - 2026-12-03: Read Phase1 UI/browser fixtures, task/project/SDLC/TEST_STRATEGY, author/QA/security evidence. Trin Node18/browser3 pass +1 diagnostic skip; Switch no blockers. Source SHA256 `14ca4b2b3990c48ddb950b3a5d334da9ea86b5520bb101db2d2b1c74e0a520e2`.
 - Live Smith evidence: `agents/smith/phase1.md`. Production keyboard setup/waiting/exclusions and scratch-granted two-window Restore/error recovery PASS. Focus/active tab/draft/runtime state/tab preservation observed; no blocking UX finding or application change.
@@ -13,6 +14,7 @@
 **Status:** Completed (100%)
 **Assigned to:** Smith
 **Started:** 2026-12-03
+- [x] Completed bounded Web Store copy/actual-asset/recovery disclosure review in webstore-review.md; APPROVE, no UX blocker. Only minor screenshot02 caption correction routed to conductor.
 - [x] Executed task2.U bounded live clipboard-failure/keyboard recovery via bobp make test-browser (12:04:39 exit0).
 - [x] Observed selected readonly full URL and actionable failure feedback; notice focus/Tab/Shift+Tab/Space Dismiss returned focus to original anchor.
 - [x] Verified preserved source draft/runtime/URL/navigation count and unchanged tab count; rendered access/readiness/protection limits understandable.
@@ -20,6 +22,7 @@
 No blocking product finding or new owner gate.
 
 ## Next Steps
+0. For Web Store continuation, read webstore-review.md; conductor finalizes availability/status caption and Morpheus code/account gates. No additional Smith test is required without new runtime/copy changes. Native bookmark UI, lifecycle/Gmail/speech require separate actual execution before acceptance claims.
 1. Conductor routes actual code/contracts and agents/{trin,switch,smith}/phase2.md to Morpheus for2.R; no UX implementation blocker.
 2. Keep native Stable restore/prompts/idle/reload/update and real Gmail pending; never manufacture acceptance with scratch grants/private profile.
 3. At later UX gate, read phase2.md/current TEST_STRATEGY/task.md and run relevant remaining/new flows only; do not infer screen-reader or excluded native-action acceptance from DOM attributes.

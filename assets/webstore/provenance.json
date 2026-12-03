@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-03T21:31:23.626Z",
+  "version": "0.1.1",
+  "sourceHash": "ca81d678797593ba6dc5ab54bb348f78b576e77eb97904f09cd40172c94914bb",
+  "browser": "Chrome/158.0.8127.107",
+  "viewport": [
+    1280,
+    800
+  ],
+  "fixtures": "Local demonstration data; scratch-only host grants for ready capture; no private profile/Gmail; unchanged executable extension source.",
+  "captures": [
+    {
+      "file": "screenshot-01-setup.png",
+      "detail": "Actual production optional-permission setup; demo bookmarks waiting for access. No prompt is shown.",
+      "sha256": "87f3a4ef1195e909eeb288a6c235168aa5a69893dd62c1cf717a8b409e509688"
+    },
+    {
+      "file": "screenshot-02-ready.png",
+      "detail": "Actual shipped settings after fixture-only exact loopback grants; two managed apps available. Native permission prompt not represented.",
+      "sha256": "ae61ead49e211e888d7263f2a1917502a9e447ad951d6e723ad891e73ae2cb6d"
+    },
+    {
+      "file": "screenshot-03-app.png",
+      "detail": "Actual pinned demo app after trusted external-link click opened a separate ordinary tab; source URL/draft/pin retained. Page content only, no fabricated native tab strip.",
+      "sha256": "597e071106cc5cc8b582e3aadf82fd98e10c37f8c40acb664b35940aeb74100e"
+    }
+  ]
+}

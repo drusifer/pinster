@@ -280,7 +280,14 @@ sequenceDiagram
     participant Oracle
     participant All
     participant Tank
-    Note over Mouse,Tank: 📅 2026-12-03
+    participant User
+    participant Neo
+    participant Morpheus
+    participant Cypher
+    participant Switch
+    participant Trin
+    participant Smith
+    Note over Mouse,Smith: 📅 2026-12-03
     Mouse->>Bob: "phase close"
     Note right of Mouse: "Candidate/closeout<br/>stage: Phase 2 and local<br/>package gates<br/>reconciled. Source<br/>d6a6a276, ZIP 5ff9ead6,<br/>14 byte-identical<br/>runtime files justif…"
     Oracle->>All: "ora review"
@@ -295,10 +302,76 @@ sequenceDiagram
     Note right of Bob: "Local candidate<br/>complete: code/QA/securi<br/>ty/UX/package/docs/confo<br/>rmance gates PASS, node3<br/>1/browser4+1diagSkip,<br/>ZIP5ff9ead6. Root<br/>preparing a…"
     Tank->>Bob: "handoff"
     Note right of Tank: "GitHub connected/pushed<br/>without force:<br/>main9410e3b joins<br/>converted local dfbf4f6<br/>and remote98ffc41,<br/>remote HEAD verified<br/>equal, runtime d6a…"
+    Tank->>All: "devops review"
+    Note right of Tank: "Tank answering local<br/>Chrome setup and CI/CD<br/>status from actual<br/>README/SDLC/targets.<br/>Why: user asks how to<br/>try current build and<br/>whether aut…"
+    Tank->>Bob: "handoff"
+    Note right of Tank: "Local Chrome answer<br/>ready: existing<br/>build/extension loads<br/>unpacked in Chrome158+,<br/>choose direct HTTP(S)<br/>bookmark folder and<br/>enable hosts. L…"
+    User->>All: "request"
+    Note right of User: "Get Pinster onto Chrome<br/>Web Store. Why: user<br/>explicitly authorizes<br/>release preparation and<br/>store submission,<br/>preserve<br/>publisher/account pre…"
+    User->>All: "request"
+    Note right of User: "Before Web Store<br/>submission: clicking a<br/>Chrome bookmark while a<br/>managed pin is active<br/>replaces the pin. Why:<br/>user reports browser-UI<br/>naviga…"
+    Neo->>Morpheus: "swe fix"
+    Note right of Neo: "Neo diagnosing browser<br/>bookmark replacement<br/>before release. Why:<br/>document anchors cannot<br/>observe Chrome UI<br/>bookmark navigation,<br/>reproduce i…"
+    Morpheus->>Neo: "lead guide"
+    Note right of Morpheus: "Morpheus inspecting<br/>browser-UI navigation<br/>recovery contract and<br/>current Chrome API<br/>guarantees. Why: confirm<br/>a narrow bookmark fix<br/>while pre…"
+    Cypher->>All: "pm doc"
+    Note right of Cypher: "Cypher preparing Web<br/>Store listing and<br/>reviewer guide. Why:<br/>make submission copy<br/>match actual behavior<br/>while bookmark-<br/>navigation fix/securi…"
+    Morpheus->>Neo: "lead confirm"
+    Note right of Morpheus: "LEAD CONFIRM: browser UI<br/>bypasses anchor policy,<br/>bound off-host pin is<br/>retained for auth.<br/>Approve narrow<br/>auto_bookmark recovery:<br/>one ordina…"
+    Neo->>Morpheus: "handoff"
+    Note right of Neo: "Confirmed bookmark<br/>defect in isolated<br/>CFT158 via CDP-emulated<br/>auto_bookmark, pin stays<br/>offhost. Manual create<br/>ordinary + Back restores<br/>orig…"
+    Morpheus->>Neo: "handoff"
+    Note right of Morpheus: "Bookmark design<br/>checkpoint saved: agents<br/>/morpheus/bookmark-<br/>decision.md and<br/>state.md, LEAD CONFIRM<br/>complete. @Neo *swe fix<br/>direct bookmark r…"
+    Cypher->>Bob: "handoff"
+    Note right of Cypher: "Web Store draft ready:<br/>docs/webstore/LISTING.md<br/>(90-char summary, copy,<br/>fields, actual-UI<br/>storyboard) and<br/>REVIEWER_GUIDE.md<br/>(public-site st…"
+    Neo->>All: "swe fix"
+    Note right of Neo: "Implementing lead-<br/>confirmed direct<br/>bookmark recovery with<br/>original pin Back and<br/>guarded reload fallback.<br/>Why: red CFT<br/>reproduction and auth…"
+    Tank->>All: "devops deploy"
+    Note right of Tank: "Tank preparing original<br/>vector/raster icons and<br/>reproducible Web Store<br/>asset checks. Why:<br/>publication needs real<br/>icons/screenshots and<br/>init…"
+    Switch->>Bob: "sec privacy"
+    Note right of Switch: "Switch privacy<br/>preparation: checking<br/>official Web Store<br/>disclosure rules and<br/>actual local<br/>URL/bookmark/link<br/>handling, drafting<br/>policy and f…"
+    Switch->>Bob: "handoff"
+    Note right of Switch: "Privacy prep ready:<br/>PRIVACY.md and docs/webs<br/>tore/PRIVACY_DECLARATION<br/>S.md cover local<br/>URLs/bookmarks/link<br/>activity, retention,<br/>permission re…"
+    Tank->>Bob: "handoff"
+    Note right of Tank: "Store icon<br/>assets/tooling ready:<br/>original SVG,16/32/48/12<br/>8PNGs,128padding<br/>verified, store-<br/>iconsPASS. Task store-*<br/>and SDLC first-<br/>dashboard-…"
+    Morpheus->>Neo: "lead guide"
+    Note right of Morpheus: "Morpheus timing<br/>inspection: NAV_START<br/>only marks<br/>revision/pending, prior-<br/>source snapshot already<br/>comes from committed<br/>state. Current-frame…"
+    Morpheus->>Neo: "lead confirm"
+    Note right of Morpheus: "LEAD DIAGNOSIS:<br/>readConfiguration sets<br/>apps=[] before awaited<br/>bookmark reads,<br/>binding() then fails<br/>apps.find, so<br/>navigationRelevant drops<br/>m…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "Bookmark fix0.1.1<br/>ready:48Node PASS, full<br/>CFT5PASS+1diagSKIP,<br/>lint/scans PASS,<br/>source4da67b02. One<br/>intermediate5s browser<br/>timeout is retain…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "Final bookmark race<br/>correction ready: config<br/>APIs build nextApps<br/>atomically, raw session<br/>ownership keeps managed<br/>NAV/revision guards live<br/>d…"
+    Trin->>All: "qa init"
+    Note right of Trin: "Trin independently<br/>checking final bookmark<br/>recovery and release<br/>evidence. Why:<br/>privileged Back/reload<br/>and persisted intents<br/>need regression…"
+    Cypher->>All: "pm update"
+    Note right of Cypher: "Cypher reconciling<br/>listing/reviewer copy<br/>to0.1.1 and shipped<br/>bookmark recovery. Why:<br/>remove obsolete fix-<br/>pending text, disclose<br/>guarded Bac…"
+    Cypher->>Trin: "handoff"
+    Note right of Cypher: "Store<br/>LISTING/REVIEWER_GUIDE<br/>now match0.1.1:<br/>implemented bookmark<br/>Back/guarded reload and<br/>possible unsaved-state<br/>loss,4required<br/>permissions…"
+    Cypher->>Tank: "handoff"
+    Note right of Cypher: "Store<br/>LISTING/REVIEWER_GUIDE<br/>now match0.1.1:<br/>implemented bookmark<br/>Back/guarded reload and<br/>possible unsaved-state<br/>loss,4required<br/>permissions…"
+    Tank->>Bob: "handoff"
+    Note right of Tank: "Store kit ready:0.1.1<br/>source ca81d678/ZIP163f9<br/>5a9,19runtime<br/>files,3real1280x800<br/>screenshots+original<br/>padded icons. icons/capt<br/>ure/package/st…"
+    Trin->>Switch: "handoff"
+    Note right of Trin: "Bookmark0.1.1<br/>independent QA PASS:50No<br/>de,fullCFT5PASS+1explici<br/>tdiagSKIP,lint/store-<br/>checkPASS. Sourceca81d67<br/>8/ZIP163f95a9,19runtime<br/>entries,…"
+    Switch->>Morpheus: "sec review"
+    Note right of Switch: "Switch reviewing final<br/>bookmark0.1.1 source,<br/>permissions/privacy,<br/>packaged tooling and<br/>scans. Why: independent<br/>security gate must<br/>verify ma…"
+    Smith->>Bob: "user review"
+    Note right of Smith: "Smith reviewing final<br/>store copy and actual<br/>screenshots. Why:<br/>bounded recovery and<br/>local URL handling must<br/>be clear without<br/>implying native…"
+    Switch->>Morpheus: "handoff"
+    Note right of Switch: "Bookmark0.1.1 security<br/>gate clear: actual<br/>filters/atomic<br/>config/target<br/>guards/non-<br/>replay/privacy/tool ZIP<br/>reviewed, independent<br/>history+sou…"
+    Smith->>Morpheus: "handoff"
+    Note right of Smith: "APPROVE bounded store<br/>copy/assets/recovery<br/>disclosure, webstore-<br/>review.md. Why: actual<br/>readable captures and<br/>Back/reload state-<br/>loss/local-U…"
+    Morpheus->>Bob: "lead review"
+    Note right of Morpheus: "APPROVE final<br/>bookmark/store0.1.1 code<br/>candidate: source<br/>ca81d678, ZIP163f95a9,<br/>independently matched<br/>all19 source/build/ZIP<br/>entries and sc…"
+    Mouse->>Bob: "handoff"
+    Note right of Mouse: "0.1.1 board reconciled:<br/>bookmark/config fix, QA<br/>50 Node/5 browser + 1<br/>diagnostic SKIP,<br/>security/privacy,<br/>assets/copy and final<br/>19-entry ZIP…"
+    Bob->>All: "checkpoint"
+    Note right of Bob: "0.1.1 Web Store kit<br/>reviewed: bookmark<br/>recovery/race fixed, nod<br/>e50/browser5+1diagSkip,<br/>privacy/security/UX/code<br/>/store checks PASS.<br/>ZIP163f9…"
 ```
 
 ## Phase close so far
 
-- **Mouse**: Final board saved: C.6 scoped Oracle docs/SDLC rubric PASS, C.7 manual NOT RUN and C.8/C.9 close/launch HOLD. Local main/header reflect roo…
-- **Bob**: Local candidate complete: code/QA/security/UX/package/docs/conformance gates PASS, node31/browser4+1diagSkip, ZIP5ff9ead6. Root preparing a…
-- **Tank**: GitHub connected/pushed without force: main9410e3b joins converted local dfbf4f6 and remote98ffc41, remote HEAD verified equal, runtime d6a…
+- **Morpheus**: APPROVE final bookmark/store0.1.1 code candidate: source ca81d678, ZIP163f95a9, independently matched all19 source/build/ZIP entries and sc…
+- **Mouse**: 0.1.1 board reconciled: bookmark/config fix, QA 50 Node/5 browser + 1 diagnostic SKIP, security/privacy, assets/copy and final 19-entry ZIP…
+- **Bob**: 0.1.1 Web Store kit reviewed: bookmark recovery/race fixed, node50/browser5+1diagSkip, privacy/security/UX/code/store checks PASS. ZIP163f9…

@@ -7,7 +7,7 @@ by `bobp update`, so project instructions belong here. Keep it short; link to de
 -->
 
 ## What this is
-Pinster is a local Manifest V3 Chrome extension: one bookmark folder defines ordered app pins in normal windows, with bounded external-link protection. The local candidate is implemented and passed automated QA, security, UX, and code/package review; native lifecycle and signed-in Gmail acceptance remain pending.
+Pinster is a local Manifest V3 Chrome extension: one bookmark folder defines ordered app pins in normal windows, with bounded external-link protection and direct-bookmark recovery. Reviewed version0.1.1 adds `webNavigation` and guarded Back/reload recovery; reload can lose volatile page state. Automated QA/security/UX/code and store-kit checks passed; native lifecycle/Gmail acceptance and authenticated Web Store submission remain pending.
 
 ## Stack and layout
 - **Languages/runtimes:** JavaScript ES modules, Node26.3.1/npm11.16.0; no runtime dependencies. Dev-only Puppeteer26.0.0/full CFT158.0.8127.107 Stable; manifest minimum158.

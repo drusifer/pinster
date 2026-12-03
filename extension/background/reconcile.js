@@ -4,6 +4,7 @@ import { hostPatterns, hostname } from '../core/policy.js';
 import { bindingKey, emptySession, loadState } from './state.js';
 import { createLinkHandler } from './links.js';
 import { createScriptSync } from './scripts.js';
+import { createBookmarkRecovery } from './bookmarks.js';
 
 // All browser mutations, hydration and persistence share one queue. Event handlers
 // never mutate state outside it, including timers and UI commands.
@@ -15,15 +16,18 @@ export function createController(chrome, { now = Date.now, schedule = () => {} }
   const tabRevisions = new Map();
   const scripts = createScriptSync(chrome);
   const save = () => chrome.storage.session.set({ pinsterState: state });
+  const ownsTab = tabId => Object.values(state?.bindings || {}).some(value => value.tabId === tabId);
   const binding = tabId => {
     const bound = Object.values(state?.bindings || {}).find(value => value.tabId === tabId);
     const app = bound && apps.find(app => app.key === bound.definitionKey);
     return app ? { ...bound, host: app.host } : null;
   };
   const links = createLinkHandler(chrome, { state: () => state, binding, revision: tabId => `${revision}:${tabRevisions.get(tabId) || 0}`, now, save });
+  const bookmarks = createBookmarkRecovery(chrome, { state: () => state, binding, ownsTab, now, save });
   function invalidate(event, detail = {}) {
+    bookmarks.invalidate(event, detail);
     const changed = ['STARTUP', 'SELECT_FOLDER', 'BOOKMARKS', 'PERMISSIONS', 'TAB_REMOVED', 'TAB_DETACHED', 'TAB_REPLACED', 'WINDOW_REMOVED'].includes(event)
-      || (event === 'TAB_UPDATED' && ('url' in detail.change || 'pinned' in detail.change || detail.change.status === 'loading'));
+      || event.startsWith('NAV_') || (event === 'TAB_UPDATED' && ('url' in detail.change || 'pinned' in detail.change || detail.change.status === 'loading'));
     if (!changed) return;
     const tabId = event === 'TAB_REPLACED' ? detail.oldId : detail.tabId;
     const affected = Object.values(state?.bindings || {}).filter(value => tabId === undefined || (value.tabId === tabId && (event !== 'TAB_DETACHED' || value.windowId === detail.windowId)));
@@ -45,16 +49,17 @@ export function createController(chrome, { now = Date.now, schedule = () => {} }
   };
 
   async function readConfiguration() {
-    let folderTitle = null, exclusions = [], configurationError = null;
-    apps = [];
+    let folderTitle = null, exclusions = [], configurationError = null, nextApps = [];
     if (folderId) {
       try {
         const [folder] = await chrome.bookmarks.get(folderId);
         if (!folder || folder.url) throw new Error('Not a folder');
         folderTitle = folder.title;
-        ({ apps, exclusions } = readApps(await chrome.bookmarks.getChildren(folderId)));
+        ({ apps: nextApps, exclusions } = readApps(await chrome.bookmarks.getChildren(folderId)));
       } catch { configurationError = 'Source folder is missing. Select another folder.'; }
     }
+    // Event callbacks need a coherent binding/host snapshot during API awaits.
+    apps = nextApps;
     const keys = new Set(apps.map(app => app.key));
     for (const [key, binding] of Object.entries(state.bindings)) if (!keys.has(binding.definitionKey)) release(key);
     for (const key of Object.keys(state.suppressions)) if (!keys.has(JSON.parse(key)[1])) delete state.suppressions[key];
@@ -142,6 +147,9 @@ export function createController(chrome, { now = Date.now, schedule = () => {} }
       view.windows.push({ id: win.id, apps: appViews, observing });
     }
     view.error = error;
+    await bookmarks.seed(targets);
+    const recoveryDelay = await bookmarks.check();
+    if (recoveryDelay !== null) nextDelay = Math.min(nextDelay, recoveryDelay);
     await links.prune();
     try { await scripts.sync(apps, access, targets); }
     catch { view.error = 'Link protection could not be enabled. Check site access, then refresh status.'; }
@@ -154,6 +162,7 @@ export function createController(chrome, { now = Date.now, schedule = () => {} }
     if (!loaded) { ({ state, folderId } = await loadState(chrome)); loaded = true; invalidate(event, detail); }
     error = null;
     if (event === 'STARTUP') state = emptySession();
+    if (event.startsWith('NAV_')) { await readConfiguration(); await bookmarks.observe(event, detail); }
     if (event === 'SELECT_FOLDER') {
       folderId = detail.folderId;
       await chrome.storage.local.set({ schemaVersion: 1, folderId });
@@ -206,5 +215,5 @@ export function createController(chrome, { now = Date.now, schedule = () => {} }
     });
     queue = work.catch(() => {}); return work;
   }
-  return { dispatch, content, invalidate, status: () => dispatch('STATUS') };
+  return { dispatch, content, invalidate, navigationRelevant: tabId => !loaded || ownsTab(tabId), status: () => dispatch('STATUS') };
 }

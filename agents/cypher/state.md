@@ -1,23 +1,23 @@
 # Agent State
 
 ## Context
-- **Recent decisions:** Owner approved completed epic scope/appetite via *user approve in agents/CHAT.md at 2026-12-02 20:49:54. Story planning Step 1 now creates only docs/USER_STORIES.md, awaiting fresh Smith Gate 1; no code, tasks, new architecture/ADRs, or quality strategy.
-- **Key findings:** Approved exact-host boundary separates Gmail from Docs. Adoption reserves exact-URL matches first, then folder-order entries take leftmost unused exact-host pinned candidates one-to-one; preserve URLs/state and surplus/nonmatches. Identical folder URLs collapse to first position. Re-derive on restart; no durable ownership/account guarantee. Matching manual pins become managed. Supported deliberate external link gestures open ordinary tabs; app/server redirects pass, with no universal lock/allowlist. Direct HTTP(S) children, normal windows, close/unpin/move suppression until startup/Restore, local-only scope, and two-small-milestone appetite are approved.
-- **Important notes:** Planning docs/SDLC.md now exists; build bootstrap Phase 0 still required before implementation. Workspace remains non-Git with no app build/test targets. Current desktop Stable/MV3/current official Chrome docs are required. Per-host grants gate even initial/startup/Restore for unbound apps; denial/revocation preserves tabs/verifiable bindings and waits visibly. No runtime/Gmail/startup evidence exists. This task changes docs/USER_STORIES.md, this state, shared chat and bobp-derived diagram only.
+- **Recent decisions:** Owner authorized Web Store submission, then reported bookmark navigation replacing a pin. Neo implemented guarded direct external auto_bookmark recovery in0.1.1; independent final QA/security/code gates proceed separately. No dashboard authentication/publication claimed.
+- **Key findings:** Final LISTING.md and REVIEWER_GUIDE.md now match0.1.1/min158, required bookmarks/storage/scripting/webNavigation and optional per-configured-host grants. Recovery opens ordinary destination and uses Back in original pin; guarded reload may lose unsaved state. Same-host, redirects/sign-in, typed/history and already-off-host actions remain native. Local URL/bookmark/navigation data handling aligned with root PRIVACY.md and Switch PRIVACY_DECLARATIONS.md, no analytics/backend or deliberate mail-body/credential extraction. URL/title sensitive values remain possible.
+- **Important notes:** Final source ca81d678797593ba6dc5ab54bb348f78b576e77eb97904f09cd40172c94914bb; recorded full CFT158.0.8127.107,50Node/fullCFT5PASS+1diagSKIP per Neo, independent gates separate. Tank captured/visually reviewed3 actual1280x800 screenshots; verified files/provenance exist under assets/webstore with same source/version. Runtime/store icons present. Captures use demo data and disclosed fixture grants, not native permission/bookmark UI or Gmail. User working-well report is not formal signed-in Gmail matrix. Task changes only own listing/reviewer docs,state,chat.
 
 ## Current Task
 - **Status:** Complete
 - **Assigned to:** Cypher
-- **Started:** 2026-12-02
-- **Description:** Story planning Step 1: six bounded user stories with observable Given/When/Then criteria from approved epic.
-- **Progress:** 100%; docs/USER_STORIES.md contains STORY-PIN-01–06 across two approved milestones: setup/access, ordered adoption, restart/window recovery, user/config control, bounded links, and failure/auth recovery. Dependencies and real Gmail/startup evidence are explicit. No new material question.
-- **Blockers:** None
-- **Consultations:** Existing DOMAIN/ARCH/PLATFORM_FEASIBILITY and planning SDLC read; owner approval supersedes historical proposal labels. Fresh Smith story review next. No runtime/Gmail/auth feasibility guarantees made here.
+- **Started:** 2026-12-03
+- **Description:** Reconcile final store copy to implemented0.1.1 recovery, permissions/privacy and actual assets.
+- **Progress:** 100%; obsolete0.1.0/fix-pending language removed. Reviewer has exact credential-free public-site/native-bookmark manual steps and explicit CDP-emulated versus actual-UI evidence distinction. No new product scope.
+- **Blockers:** No copy blocker. Final independent gates and authenticated account completion remain; public privacy-policy URL must be published/checked. Publisher identity/registration/payment/email verification/itemID unknown.
+- **Consultations:** Root coordinated scope; Tank confirmed actual assets/provenance; Trin/Tank notified copy saved. No nested agents.
 
 ## Next Steps
-- **Immediate next action:** Conductor delegates fresh Smith Gate 1 review of docs/USER_STORIES.md.
-- **Waiting on:** Smith story approval before architecture/ADRs and quality-strategy steps.
-- **Planned work:** If revisions requested, read latest agents/CHAT.md, this state, docs/USER_STORIES.md, and reviewer report; correct named deficiencies without reopening approved scope. No implementation until Phase 0 and subsequent gates.
+- **Immediate next action:** Root/Trin/Tank complete final independent release/package/store checks with current prose, then authenticated submission.
+- **Waiting on:** Independent final QA/security/code/store gates, policy URL visibility/certification, actual publisher session/fields.
+- **Planned work:** Revise only if gates/final behavior change. Verify manifest and assets/provenance after any package change; keep manual/Gmail versus controlled evidence distinct. Never invent storeID/publication or request passwords/2FA in chat.
 
 ---
-*Last updated: 2026-12-02*
+*Last updated:2026-12-03*

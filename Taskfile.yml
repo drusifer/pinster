@@ -70,3 +70,21 @@ tasks:
     cmds:
       - task security-scan-secrets
       - task security-scan-npm
+  store-icons:
+    desc: Rasterize original SVG to packaged16/32/48/128 PNG icons and store icon
+    cmds: [node tools/store.mjs icons]
+  store-screenshots:
+    desc: Capture real shipped settings and controlled managed-app content at1280x800
+    cmds:
+      - task build
+      - node tools/store.mjs screenshots
+  store-check:
+    desc: Verify Web Store icon/screenshots/version/permission/ZIP consistency
+    cmds: [node tools/store.mjs check]
+  store-prepare:
+    desc: Prepare checked Web Store ZIP/assets; never uploads or publishes
+    cmds:
+      - task store-icons
+      - task package
+      - task store-screenshots
+      - task store-check

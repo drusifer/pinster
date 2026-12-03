@@ -6,7 +6,7 @@ Pinster is implemented as a local Manifest V3 extension in `extension/`: one dir
 
 The owner approved the epic and then said **“let the team decide”**, delegating all routine within-scope decisions and gates. Do not request story/architecture approval again. Persona subagents are explicitly requested. Init already ran once this session.
 
-Both implementation phases passed independent Trin QA, Switch security, Smith live UX, and Morpheus code review. Final source/package consistency approved in `agents/morpheus/phase2-review.md`. Final clean bookend passed: **31 Node tests; 4 browser PASS; 1 intentional opt-in diagnostic SKIP; lint/build/package/security/hook checks PASS**. Full Stable CFT158.0.8127.107, Puppeteer26.0.0; manifest minimum158. No runtime dependencies.
+Prior 0.1.0 baseline: both implementation phases passed independent Trin QA, Switch security, Smith live UX, and Morpheus code review. Final source/package consistency approved in `agents/morpheus/phase2-review.md`. Final clean bookend passed: **31 Node tests; 4 browser PASS; 1 intentional opt-in diagnostic SKIP; lint/build/package/security/hook checks PASS**. Full Stable CFT158.0.8127.107, Puppeteer26.0.0; manifest minimum158. No runtime dependencies.
 
 - Runtime source SHA256: `d6a6a2763e68a3b0b60ef0908166b589fe2c0b51168b059ac1b1ead69f10e8af`.
 - Candidate: `dist/pinster-0.1.0.zip`, SHA256 `5ff9ead664e245a8a449b565e9f48f7e03dac3763f61292b822989c20bf58565`.
@@ -19,28 +19,36 @@ Both implementation phases passed independent Trin QA, Switch security, Smith li
 
 ## Current Task
 
-**Status:** Local candidate complete; GitHub origin connected and preserved histories pushed. Native/manual acceptance remains pending.
-**Owner:** Bob conductor.
+**Status:** Reviewed Web Store kit0.1.1 ready; source/policy push and public URL verification next. Actual submission blocked by publisher sign-in.
+**Owner:** Bob conductor. Owner explicitly requested Web Store publication and delegated routine team decisions. No new routine approval gate.
 
-- [x] Epic/story/design/strategy/plan and Phase0 bootstrap.
-- [x] Phase1 pins and Phase2 external links/recovery, all bounded review gates.
-- [x] Reproducible final candidate, clean conformance, docs/manual checklist.
-- [x] Oracle C6 scoped rubric PASS.
-- [x] Mouse final board/status reconciliation; all persona writes finished.
-- [x] Reviewed source, docs, tests and evidence prepared for root's initial local snapshot on main. Inspect Git HEAD/log to confirm the commit completed after this pre-commit checkpoint.
-- [x] User-provided existing GitHub repository connected and project pushed without force; both histories and remote LICENSE preserved.
+### Completed work
+- User reported bookmark clicks replacing managed pin and suggested restoring/moving destination. Lead-confirmed bounded recovery is implemented in0.1.1: direct external top-frame auto_bookmark opens one ordinary active destination, retains original pin, attempts Back then guarded last-good reload; reload can lose volatile state. Same-host, redirects/history and previously-offhost/auth sources remain native. No blanket periodic off-host reset; only classified persisted work resumes after interruption and a1s check confirms issued Back.
+- New required permission is webNavigation; no broad tabs/history/debugger/alarms permission. Managed ownership filters navigation before retaining maps; current document/epoch/window/grant/revision guards and non-replay apply to every mutation.
+- Morpheus found a real configuration snapshot race: temporary apps=[] during awaited bookmark reads caused early NAV filtering to drop managed events. Deterministic paused-read red→green; atomic nextApps publication and raw ownsTab guards fixed it. Prior isolated timeout lacks a captured failed event sequence and remains disclosed; no invented causal proof.
+- Neo author verification and independent Trin: **50 Node tests; 5 CFT browser PASS; 1 existing optional diagnostic SKIP; lint/store-check PASS**. Current full CFT158.0.8127.107/minimum158, no runtime deps. Bookmark test uses CDP-emulated intent, not native Chrome bookmark-bar clicks.
+- Switch security/privacy/store-tooling gate: no blocking findings; independent secret scans/npm audit clean. Smith listing/assets/recovery UX approved. Morpheus final code/package consistency approved. Reports agents/{neo,trin,switch,morpheus}/bookmark-*.md and agents/smith/webstore-review.md.
+- Runtime source SHA256: ca81d678797593ba6dc5ab54bb348f78b576e77eb97904f09cd40172c94914bb.
+- ZIP dist/pinster-0.1.1.zip SHA256:163f95a9944ba5f6057089cf4416d5dfaeda42bfea47aa08d2bf46a34c500459;19 entries match reviewed source/build.
+- Original PNGicons16/32/48/128 under extension/icons; assets/webstore/icon-128.png. Three actual1280×800 screenshots screenshot-01-setup.png/02-ready.png/03-app.png; provenance.json binds exact source and hashes. Tank targets store-icons/store-screenshots/store-check/store-prepare and SDLC docs are ready; no CI added.
+- PRIVACY.md, docs/webstore/{LISTING,REVIEWER_GUIDE,PRIVACY_DECLARATIONS,ASSETS,SUBMISSION}.md are prepared. Privacy is local-only URL/bookmark/link/click/navigation handling, not no-data. Recommend Web history/User activity/Website content based current official definitions; verify live form before certifications. No invented publisher identity/contact/trader/fee information.
+- All persona writers are complete. Mouse updated0.1.1 follow-up tasks; C7–C9 manual/full launch remain HOLD. Existing dirty query lifecycle notes were preserved.
 
-**Limits:** Native installed-Chrome session restoration on/off/delayed, actual optional-permission prompts/revocation, idle/reload/update details, real signed-in Gmail/Docs/sign-in, and remaining manual accessibility/native-action checks are NOT RUN. They hold affected milestone/full launch acceptance. A tested local sideload candidate is ready; do not close the entire sprint or claim production/Gmail acceptance.
+### Publisher/account state
+- **No store item uploaded, created, submitted, approved or published. No item ID or publisher ID known.**
+- Root dashboard tab tab_1_4602f36a-87f3-447e-b74a-8093c8442b3f was still Google Sign-In at last check; registration/payment status and publisher/contact verification unknown.
+- Optional registered-account question received no recorded answer. Secure sign-in confirmation request in exec cell g10:12 **completed with timed_out**; no secretRef/file or authenticated access received. Do NOT wait on/reuse that completed cell or assume elapsed time is authorization.
+- First item requires developer dashboard creation/upload (official API supports subsequent updates only). Preparation is reproducible via Make targets; no fake API deployment path. User has already authorized submission once account and concrete package prerequisites are satisfied.
+- Public privacy URL to verify after push: https://github.com/drusifer/pinster/blob/main/PRIVACY.md. Repository is confirmed Public. Source/policy has not yet been pushed for this release at this checkpoint.
+- Native bookmark-bar behavior/prompts/startup/idle and signed-in Gmail remain NOT RUN; do not claim them or Google approval.
 
 ## Next Steps
-
-1. Verify the final checkpoint push result supplied by Tank: exact local/remote HEAD, main upstream and clean working tree. No need to amend this checkpoint to embed its own SHA.
-2. Report repository https://github.com/drusifer/pinster and successful non-force push, preserved existing history/LICENSE, unchanged runtime/ZIP, and concise load instructions.
-3. Keep migration backup metadata and object mapping at the path above. Original SHA1 IDs changed under SHA256; use current Git2.56.1 or another SHA256-capable version.
-4. Preserve native/Gmail/manual acceptance HOLD. GitHub push is source delivery, not evidence of private Gmail or native lifecycle validation.
-5. No further repo creation/authentication requests, commits, tests or source edits are needed for the completed connection task.
-
-Use `bobp make` targets (local mise/Task pins activate via Makefile). Do not rerun unchanged successful suites without a material reason. Headless automated extension tests are allowed; shared preview tools must not be used unasked to verify edits. User's private Chrome/Gmail profile must not be touched to manufacture acceptance.
+1. Commit/push reviewed0.1.1 source/assets/privacy/docs on main with normal hooks; no app/build writers remain. Git is SHA256 and SSH origin works. Preserve remote history, no force push; inspect HEAD/status before repeating any mutation after interruption.
+2. Verify public privacy URL after push with the shared browser (user's store workflow); inspect actual rendered policy then close the temporary check tab. No need to rebuild or rerun unchanged successful runtime tests for documentation-only cleanup.
+3. Update a final checkpoint recording successful source push/public privacy verification, account still signed out, and prepared submission paths; commit/push checkpoint if needed so tree is clean. Do not embed a self-referential commit SHA; actual Git log is authoritative.
+4. Inspect actual publisher dashboard again before claiming account access. If still signed out, report exact remaining account prerequisite and no upload/submission; the sign-in request already timed out. Close unused root-owned tab before final unless user controls/uses it; never close a human-owned tab.
+5. On future authenticated resume, inspect existing items/drafts before creating/uploading to avoid duplicate side effects. Use SUBMISSION.md/listing/reviewer/privacy fields and PNGs, verify actual account/form definitions/certifications/distribution. Do not invent legal/account declarations or pay an unspecified registration fee.
+6. Submit for review under existing user authorization when account is ready; record item URL/status. Submitted/under review is not published. No PR/store item currently exists from this work.
 
 ---
 Last updated: 2026-12-03.
