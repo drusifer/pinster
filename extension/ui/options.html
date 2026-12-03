@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinster</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="options.js"></script>
+</head>
+<body>
+<main>
+<h1>Pinster</h1>
+<p>Keep apps from one bookmark folder pinned in each normal Chrome window.</p>
+<section aria-labelledby="setup-title">
+  <h2 id="setup-title">App folder</h2>
+  <p>Only direct HTTP and HTTPS bookmarks are included. Nested folders, unsupported addresses and duplicate URLs are excluded.</p>
+  <form id="setup">
+    <label for="folder">Bookmark folder</label>
+    <select id="folder" name="folder" required><option value="">Choose a folder</option></select>
+    <button id="apply" type="submit">Use this folder</button>
+  </form>
+  <p id="configuration" role="alert"></p>
+</section>
+<section aria-labelledby="status-title">
+  <h2 id="status-title">Apps and site access</h2>
+  <p>Enable access for each exact hostname. Chrome grants site-wide access on HTTP and HTTPS, across paths and ports; other subdomains are separate. Pinster needs this access to recognize existing pins before adding apps. Denying access leaves existing tabs alone.</p>
+  <p id="summary" role="status" aria-live="polite">Loading status…</p>
+  <p id="feedback" role="status" aria-live="polite"></p>
+  <div id="apps"></div>
+  <details><summary>Excluded entries</summary><ul id="exclusions"></ul></details>
+  <button id="refresh" type="button">Refresh status</button>
+</section>
+<section aria-labelledby="restore-title">
+  <h2 id="restore-title">Restore pins</h2>
+  <p>Closing, unpinning or moving an app stops its automatic restoration in that window until Chrome starts again or you choose Restore. Restore keeps working pages intact, adds missing eligible pins, and orders managed pins after your other pins.</p>
+  <p id="window-label"></p>
+  <button id="restore-this" type="button">Restore this window</button>
+  <button id="restore-all" type="button">Restore all windows</button>
+  <p>New windows and startup wait for two quiet seconds, up to ten seconds, before adding missing apps. Chrome can restore tabs later; Pinster preserves surplus tabs.</p>
+  <p>If an opening cannot be confirmed, check your tabs. Pinster will recognize matching pins when available and will not blindly repeat an uncertain opening.</p>
+</section>
+<p class="boundary">Supported link protection applies to enabled managed pins while on their configured hostname: ordinary primary clicks and keyboard activation of HTTP(S) links to a different exact hostname open an ordinary tab. Same-host links stay native. Unmodified _self and _blank links are supported; named windows, modifiers, middle clicks, downloads, frames, forms, script navigation and redirects keep their native behavior. Sign-in can leave the app hostname; protection pauses until the app returns. A same-host redirect can leave the app. Pinster does not identify accounts; a reused pin may be a different account.</p>
+</main>
+</body>
+</html>

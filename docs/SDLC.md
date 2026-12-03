@@ -1,0 +1,67 @@
+# Pinster — SDLC
+
+Owned by Tank. **Development candidate implemented:** pin management and bounded link protection have independent automated QA/security evidence. Final code/UX/package reviews and native Stable/Gmail acceptance remain distinct; no launch approval is claimed. See [delivery evidence](../agents/tank/delivery.md), [architecture](ARCH.md), and [quality strategy](TEST_STRATEGY.md).
+
+## 1. Toolchain
+
+Packaged JavaScript/HTML/CSS, Manifest V3, no runtime dependencies/framework/bundler. Exact pins: Node26.3.1, npm11.16.0, Task3.55.0, gitleaks8.30.1 in `mise.toml`; Node also in `.node-version`/package engines. npm/package-lock.json with Puppeteer26.0.0 dev-only. Full CFT158.0.8127.107 Stable from official CFT JSON, recorded in `tools/browser.json`; manifest minimum158. Browser cache `.cache/puppeteer/`; dependencies `node_modules/`; local mise2026.12.1 and tools `.tools/`. These and artifacts are ignored. Bootstrap currently supports Linux x86_64; curl, sha256sum, Git, make, zip/unzip and working Chrome system libraries are prerequisites. [Official mise installation](https://mise.jdx.dev/getting-started.html), [Task installation](https://taskfile.dev/docs/installation), [CFT Stable provenance](https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json).
+
+## 2. Setup
+
+Run `bobp make bootstrap` (pinned SHA256-checked mise download, trust project config, install exact toolchain); initialize local Git with `git init` if absent; then `bobp make install`, `bobp make test`, `bobp make test-browser`. No commit is required. The thin Makefile exports the project mise data/shims, so activation is unnecessary. Install uses `npm ci --ignore-scripts`, explicitly invokes the pinned Puppeteer browser installer, and installs the staged hook. No arbitrary dependency lifecycle scripts run. Clean setup twice and an additional idempotent install passed; see evidence. User-mode bootstrap never needs sudo. Download/audit targets use network.
+
+## 3. Make targets
+
+All recipes are in `Taskfile.yml`, fronted by thin Makefile; agents use `bobp make <target>`.
+
+| Target | Actual operation |
+|---|---|
+| `bootstrap`, `help` | Install pinned tools; list Task recipes |
+| `install`, `lock` | Locked npm install + pinned CFT + hook; deliberately update lockfile after manifest changes |
+| `test` | node:test bootstrap contracts plus any `test/unit/` and `test/integration/` tests |
+| `test-browser` | Build then node:test bootstrap/product `test/browser/` with full headless CFT |
+| `lint` | JavaScript syntax and MV3 permissions/CSP/resource/package checks |
+| `build`, `package` | Validate/copy only `extension/` to `build/extension/`; ZIP root manifest + SHA256 in `dist/` |
+| `run` | Build/load extension options in interactive CFT with disposable profile; helper not exercised as an interactive operator session |
+| `clean`, `distclean` | Remove outputs/results; additionally remove node_modules/browser cache; preserve toolchain and bobp capture |
+| `install-hooks`, `verify-hook` | Install staged fail-closed hook; prove fabricated credential rejection using temporary index |
+| `security-scan` | Git history + all nonignored working source via temporary staged index, then locked npm audit (all severities) |
+
+Individual `security-scan-secrets`/`security-scan-npm` targets also exist. `ARGS="--test-name-pattern=..."` passes through test targets. Empty test discovery fails; when no product suites exist, output explicitly says bootstrap evidence only. No separate formatter is selected; lint does not rewrite source.
+
+## 4. Dependencies
+
+Neo owns application dependencies; Tank owns toolchain mechanism. Edit reviewed package.json, use `bobp make lock` to regenerate package-lock.json, then `bobp make install` and applicable checks. Keep exact direct dev pins and one lockfile; include both in version control. Browser upgrades update `tools/browser.json`, Puppeteer config/install version and manifest minimum together, rechecking official Stable and rerunning browser gates. Runtime code is packaged locally; no CDN executable code.
+
+## 5. Quality gates
+
+Before handoff: relevant test contracts, lint, build, applicable browser checks and security scan. Before delivery: product suites, package identity/load, full TEST_STRATEGY matrix and independent QA/security/UX/architecture reviews. Phase2 independent QA passed31 Node tests and4 browser cases; one optional broad-CDP worker-stop diagnostic is explicitly skipped by default. Controlled fixtures exercise shipped scripts; API-seeded grants/fault injection are not native prompt or Gmail evidence. Gitleaks scans history plus working source through a temporary Git index without changing the real index; the recorded pre-snapshot scans had zero history commits. Hook uses `gitleaks git --pre-commit --staged --redact`; no secret allowlisting or baseline. npm audit includes dev dependencies and fails on any reported severity. `verify-hook` checks a fabricated high-entropy token, then deletes it.
+
+## 6. Change management
+
+| Class | Proposed by / reviewed by | Gate and record |
+|---|---|---|
+| Routine | Relevant persona / role reviewer; Smith for UX | Relevant evidence; project artifact and CHAT.md |
+| Mechanism | Any persona / Tank; Trin and Switch for checks/security | Clean setup and applicable gates after bootstrap; SDLC and CHAT.md |
+| Release | Delivery owner unset | Set distribution/authorization policy before publication; package evidence and release record |
+| Emergency | No special procedure established | Applicable ordinary review/gates until explicit policy exists |
+
+Flow: approved stories/design → task.md phase → implementation/tests → sequential QA/security/UX/architecture gates → local reviewed package. Owner delegated routine team gates. Local Git exists without commits/remotes at Phase 0; root conductor handles the separately requested GitHub repo and any authorized initial snapshot. Tank does not push/publish. Record decisions/evidence in artifacts and CHAT.md. Disable Pinster to stop intervention while preserving tabs; code rollback will use versioned snapshots once established. Only Tank edits this document.
+
+## 7. Versioning and release
+
+Version0.1.0 lives in extension/manifest.json and package.json; update consistently for a reviewed delivery. Outputs: `build/extension/`, `build/package.json` source identity and `dist/pinster-0.1.0.zip` plus `.sha256`. ZIP includes only extension source files with manifest at archive root; identity/entry inspection is recorded in delivery evidence. Full CFT158.0.8127.107 still matches official Stable metadata rechecked2026-12-03 (metadata timestamp10:17:35UTC); manifest minimum158. This is a local candidate: native installed Stable lifecycle/prompts and signed-in Gmail remain pending. README documents load/reload/disable; MANUAL_VALIDATION.md records operator acceptance steps. No store publication is authorized by build targets.
+
+## 8. CI / deploy
+
+None. No hosted service planned. Future CI invokes local gates; Switch reviews release pipelines. Store delivery is a separate action.
+
+## 9. Known deviations
+
+Native Stable startup/session restoration on/off/delayed, actual permission prompts, native idle-worker behavior and real Gmail/sign-in acceptance remain pending. Normal browser fixtures cover controlled worker termination/wake; one optional broad-CDP diagnostic remains skipped, with its earlier failure retained in Phase1 evidence. Interactive run helper was not launched. Recorded pre-snapshot history scans had zero commits; working-source scanning covered nonignored files independently. Clean preserves `build/build.out` and installed toolchain; coordinate with active QA scratch copies before rebuild/cleanup. Browser launch waits for worker readiness before extension enumeration. Dependency lifecycle scripts are disabled; only explicit pinned browser download executes. No CI/cloud setup; GitHub creation remains conductor-owned and awaits authentication.
+
+## 10. Conformance check
+
+At sprint close, run separately: `bobp make distclean`, `install`, `lint`, `test`, `build`, `package`, `test-browser`, `security-scan`, `verify-hook`. Check package/lockfile/tool pins, ignored outputs, hook configuration and target bindings; inspect source/ZIP identity and browser minimum against actual tested build; review task/evidence records and pending acceptance. C5 local mechanism conformance passed2026-12-03 after one full clean product bookend:31Node tests,4browserPASS+1explicitDiagnosticSKIP, lint/package/scans/hookPASS; source/ZIP/lockfile identities unchanged. This does not establish native acceptance or authorize sprint close/launch while those gates remain pending.
+
+Last verified: 2026-12-03, Sprint1 candidate working source before the conductor's initial snapshot, by Tank; package/conformance status and pending acceptance recorded in agents/tank/delivery.md.

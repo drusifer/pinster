@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+project_root=$(git rev-parse --show-toplevel)
+export PATH="$project_root/.tools/mise/shims:$project_root/.tools/bin:$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+export MISE_DATA_DIR="$project_root/.tools/mise"
+command -v gitleaks >/dev/null 2>&1 || { echo 'gitleaks missing: run bobp make bootstrap' >&2; exit 1; }
+exec gitleaks git --pre-commit --staged --redact

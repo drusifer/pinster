@@ -1,0 +1,12 @@
+node_modules/
+.tools/
+.cache/
+.task/
+build/
+dist/
+.env
+.env.*
+*.log
+test-results/
+coverage/
+.security-hook-probe

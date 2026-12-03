@@ -1,0 +1,141 @@
+# Pinster User Stories: Dependable app pins
+
+- **Source:** Owner-approved epic, `*user approve` in `agents/CHAT.md`, 2026-12-02 20:49:54.
+- **Status:** Story Gate 1 approved under owner delegation ("let the team decide", 2026-12-02), following Smith's PASS [review](../agents/smith/story-gate1.md). No delivery evidence is claimed.
+- **References:** [Vision](../VISION.md), [roadmap](../ROADMAP.md), [domain](DOMAIN.md), [architecture](ARCH.md), [platform feasibility](PLATFORM_FEASIBILITY.md), [SDLC](SDLC.md).
+- **Planning unit:** Two approved milestones; no sprint assignment, branch, or task board yet.
+
+## Goal
+
+Make a selected bookmark folder the dependable set of app pins in each normal Chrome window. Keep supported external links from replacing the app, while respecting site access, deliberate user actions, and app-driven navigation.
+
+## Assumptions made for the owner
+
+None newly introduced. The approved epic includes exact-host routing, adoption of matching manual pins, per-host access before unbound reconciliation, suppression until startup/Restore, and bounded link coverage. Historical “proposed” labels in source documents do not reopen the recorded approval.
+
+## Delivery constraints and dependencies
+
+- Current desktop Chrome Stable at delivery; Manifest V3, extension service worker, packaged local executable code, and current official Chrome API documentation. Record the tested browser/build and consistent packaged minimum; no guessed future version or legacy MV2 approach.
+- **Phase 0 prerequisite for all implementation:** Tank bootstrap under SDLC, including repeatable setup, checks, packaging, and browser-validation entry points. The existing planning SDLC is not build readiness. `@Tank` owns this enablement dependency; this document selects no tooling.
+- Each story is a bounded user outcome intended for later decomposition into 1–3 tasks; those tasks are not created here. Dependencies below are real, so these stories are not presented as independently orderable.
+
+| Milestone | Story | Product dependencies |
+|---|---|---|
+| 1 — Dependable pins | STORY-PIN-01: Configure and enable apps | None beyond Phase 0 |
+| 1 | STORY-PIN-02: Obtain ordered app pins | 01 |
+| 1 | STORY-PIN-03: Recover across windows and restarts | 02 |
+| 1 | STORY-PIN-04: Keep control of pins and configuration | 01–03 |
+| 2 — Preserve the app | STORY-PIN-05: Follow supported links | 01–02 |
+| 2 | STORY-PIN-06: Recover without losing the app | 04–05 |
+
+---
+
+## STORY-PIN-01: Configure and enable apps
+
+**As a** person using everyday web apps,
+**I want** to select one bookmark folder and enable its sites,
+**so that** I know which apps Pinster can keep available.
+
+### Acceptance Criteria
+
+1. **AC-01.1** Given a selected folder containing direct HTTP(S) bookmarks, nested folders, unsupported URLs, and duplicate serialized URLs, when setup reads it, then it retains direct HTTP(S) entries in folder order, collapses identical URLs to their first occurrence, and visibly reports exclusions/duplicates.
+2. **AC-01.2** `@Switch` Given retained apps, when setup offers site access, then it identifies the selected exact hostnames, explains site-wide access, and requests access only through an explicit user action for those hosts; different Google apps are not grouped by `google.com`.
+3. **AC-01.3** Given an unbound app without its host grant, when initial setup, startup, or Restore runs, then it creates/adopts no pin for that app and shows which hostname is waiting with an Enable access action; Restore does not bypass access.
+4. **AC-01.4** Given some hosts are granted and others denied, when reconciliation runs, then eligible apps proceed while denied apps remain visibly waiting; status does not claim every app is ready.
+5. **AC-01.5** Given access was denied or revoked, when status updates, then existing tabs and verifiable current-session bindings remain intact, link protection is unavailable for that host, and unbound reconciliation waits without blind creation.
+6. **AC-01.6** Given a waiting app, when its access is granted, then reconciliation resumes using existing matching pins before creating a missing one, and status reflects the actual result.
+
+## STORY-PIN-02: Obtain ordered app pins
+
+**As a** person working in several browser windows,
+**I want** the configured apps pinned in a predictable order,
+**so that** I can find them without rebuilding my workspace.
+
+### Acceptance Criteria
+
+1. **AC-02.1** Given granted apps and existing normal non-incognito windows, when configuration is applied, then each window has one binding per unsuppressed retained definition, creating a missing app as an inactive pinned tab in that window.
+2. **AC-02.2** Given eligible existing pinned tabs, when adoption runs, then exact entry-URL matches are reserved first in folder order with leftmost candidates winning; remaining definitions take leftmost unused exact-host candidates one-to-one. Unpinned and cross-host tabs are not adopted.
+3. **AC-02.3** Given multiple matching pins, including manual pins and same-host accounts, when one is adopted, then its current URL/page state is preserved, surplus/nonmatching tabs remain open and unchanged, and status discloses reuse/ambiguous account identity; no tab is reset to force a match.
+4. **AC-02.4** Given unrelated manual pins, when configuration or Restore applies ordering, then managed pins follow folder order after unrelated pins, whose relative order is preserved.
+5. **AC-02.5** Given an already satisfied app set, when reconciliation repeats or simultaneous relevant events arrive, then it creates no additional managed pins and never binds one tab to two definitions.
+6. **AC-02.6** Given incognito, popup, or app windows, when setup/reconciliation runs, then Pinster does not add, adopt, move, or navigate tabs there.
+
+## STORY-PIN-03: Recover across windows and restarts
+
+**As a** person reopening Chrome or starting another window,
+**I want** my available apps restored without avoidable duplicate pins,
+**so that** I can resume work without cleanup.
+
+### Acceptance Criteria
+
+1. **AC-03.1** Given configured, granted apps, when a new normal window opens, then it obtains its own app set under 02's matching rules, independently of suppressions in other windows.
+2. **AC-03.2** Given browser startup with session restore enabled or disabled, when reconciliation runs, then it rediscovers matching pinned tabs before creating missing ones, without treating saved numeric tab IDs as proof of ownership.
+3. **AC-03.3** Given recorded delayed-restoration and overlapping-window scenarios, when events settle, then repeated reconciliation has reused available matches without avoidable extra creations; late/surplus tabs are never deleted to hide a race. Failure leaves this criterion unaccepted, rather than broadening the claim.
+4. **AC-03.4** Given a worker stops during or between tab operations, when it resumes, then live tabs, bindings, and suppressions are recovered before further action; no app is recreated merely because worker memory was lost.
+5. **AC-03.5** Given Chrome rejects a tab mutation, when reconciliation reports the result, then it shows partial/error status with a recovery action, preserves existing tabs, and rechecks actual state before retrying so recovery does not duplicate a completed operation.
+6. **AC-03.6** Given an extension reload/update or browser restart, when rediscovery completes, then status reflects actual matching/adoption results; an off-host authentication tab is not falsely identified as the original app and its URL is never reset.
+
+## STORY-PIN-04: Keep control of pins and configuration
+
+**As a** person arranging my own workspace,
+**I want** Pinster to respect my tab and bookmark changes,
+**so that** automatic restoration does not undo deliberate actions.
+
+### Acceptance Criteria
+
+1. **AC-04.1** Given a managed pin, when I close or unpin it, then its binding is released and automatic recreation is suppressed in that window until browser startup or Restore; an unpinned tab remains open.
+2. **AC-04.2** Given a managed pin, when I move it to another normal window, then Pinster does not move it back, suppresses source-window recreation, and handles the destination under normal matching rules.
+3. **AC-04.3** Given manually rearranged tabs, when routine tab events occur, then Pinster does not continuously restore folder order; applying configuration or Restore may reapply that order. Pinster's own tab operations do not count as deliberate user suppression.
+4. **AC-04.4** Given suppressed/missing apps, when I choose Restore this window or all windows, then applicable suppressions clear and missing bindings/order reconcile only in the chosen scope, subject to site access; working app URLs/state are preserved.
+5. **AC-04.5** Given a browser restart, when startup reconciliation runs, then prior session suppressions no longer prevent restoration; an ordinary worker restart does not clear them.
+6. **AC-04.6** Given bookmark removal, an entry-URL edit, or another source-folder selection, when configuration updates, then obsolete bindings/link intervention are released without closing, unpinning, or navigating their tabs, and new definitions reconcile safely under access/matching rules.
+7. **AC-04.7** Given a deleted/missing source folder, when Pinster detects it, then reconciliation pauses with a configuration error and reselection action, preserving all open tabs; valid reselection recovers under 01–02.
+8. **AC-04.8** Given folder reorder/addition or routine bookmark events, when configuration updates, then retained definitions/order reflect the folder while existing per-window suppressions still prevent routine recreation of suppressed apps.
+
+## STORY-PIN-05: Follow supported links without replacing the app
+
+**As a** person following links from a pinned app,
+**I want** supported external links opened in ordinary tabs,
+**so that** the app remains available where I left it.
+
+### Acceptance Criteria
+
+1. **AC-05.1** Given a current granted managed pin on its configured hostname, when I activate a trusted, cancelable, unmodified primary/keyboard ordinary HTTP(S) anchor in its top-level document, then a same-host destination follows native app navigation without Pinster opening an extra tab.
+2. **AC-05.2** Given the same supported activation to a different exact hostname, when Pinster handles it, then exactly one ordinary unpinned tab opens in the source window, and the managed app is not navigated, reloaded, or replaced.
+3. **AC-05.3** Given Gmail as the managed app, when a supported anchor targets `docs.google.com` or another external host, then it is treated as external; a shared `google.com` parent never makes it internal.
+4. **AC-05.4** Given a modifier/middle click, context-menu action, download, named-window target, frame, form, script-driven navigation, `window.open`, browser-UI action, or non-HTTP(S) URL, when that action occurs, then Pinster does not intercept it or claim protection, preserving native behavior.
+5. **AC-05.5** Given an ordinary unmanaged tab on the same site or a released binding, when a link is activated, then Pinster does not divert it merely because its hostname has access.
+6. **AC-05.6** `@Switch` Given an invalid, stale-document, non-top-frame, revoked-host, or released-binding link request, when it reaches privileged handling, then it opens no tab; page-supplied identities/URLs cannot authorize an operation outside a current eligible binding.
+
+## STORY-PIN-06: Recover without losing the app
+
+**As a** person signing in or encountering a failed link opening,
+**I want** clear recovery without Pinster resetting my app,
+**so that** useful app behavior takes precedence over automatic intervention.
+
+### Acceptance Criteria
+
+1. **AC-06.1** Given a supported external link whose request is rejected or tab creation fails, when failure is reported, then the app remains on its current page and a visible retry/recovery action is offered; recovery never falls back to navigating the pin away.
+2. **AC-06.2** Given retries or repeated delivery of one link gesture, when recovery completes, then at most one destination tab was created for that gesture; a failed attempt is not presented as success.
+3. **AC-06.3** Given app-driven navigation, authentication, or server redirects across hostnames, when they proceed, then Pinster does not bounce the app back, retains a valid binding, pauses link intervention off-host, and resumes only after return to the configured host with access.
+4. **AC-06.4** Given a directly clicked supported cross-host sign-in anchor, when activated, then it follows the external-link rule; given a same-host redirector, when its later redirect leaves the host, then it passes through. These limits are disclosed without claiming universal navigation protection.
+5. **AC-06.5** Given release, revocation, or document replacement while a link action is pending, when stale handling arrives, then it neither opens a destination nor reactivates released/revoked intervention; status offers the applicable current recovery action.
+6. **AC-06.6** Given the delivery build in recorded current desktop Stable, when representative real Gmail same-host/external links, Gmail→Docs, and sign-in are exercised, then the app remains useful under the approved boundary. Record observations without private content; failure/unavailable evidence prevents accepting the Gmail outcome and triggers the architecture's bounded investigation path.
+
+---
+
+## Evidence required for milestone acceptance
+
+- Milestone 1 requires real-browser startup/session restore on/off/delayed, multiple normal windows, worker interruption, adoption/account ambiguity, suppression/Restore, folder changes, and access deny/grant/revoke/regrant/restart evidence covering 01–04. A fixed delay or documentation review is insufficient evidence of race safety.
+- Milestone 2 requires controlled link/failure/stale-request cases plus the real Gmail/sign-in evidence in AC-06.6. Record OS, exact Chrome version, tested package, permission state, steps, and observed tab counts/order/preservation; do not collect private page content.
+- Tests, security review (`@Switch` for permissions, untrusted page input, and privileged tab operations), and acceptance checks must pass under SDLC. `@Tank` verifies the actual MV3 package/browser minimum and Phase 0 setup. No result is currently claimed.
+
+## Out of Scope
+
+- Recursive folders, multiple workspaces, bookmark editing, account identification, destructive deduplication, universal navigation interception, and per-site authentication exceptions beyond the approved pass-through boundary.
+- Incognito, other browsers/mobile/older Chrome support, backend/cloud/accounts, content/history collection, remote executable code, or silently adding broad sensitive-tab access.
+- New architecture, ADRs, test-tool selection, sprint tasks, implementation, and publication in this story Gate 1 step. Architecture/ADRs and quality strategy follow story approval.
+
+## Open Questions
+
+None new. Startup timing and Gmail usefulness remain explicit delivery evidence gates, not reopened product choices.

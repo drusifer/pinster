@@ -1,0 +1,25 @@
+# Phase 2 bounded live UX gate — Smith
+
+2026-12-03. **PASS for bounded implementation progression (task2.U); no blocking UX finding.** Full milestone/launch acceptance remains pending. Read actual content/options UI, existing link fixture, stories/architecture, SDLC/TEST_STRATEGY and Neo/Trin/Switch Phase2 reports. Independent QA31 Node/4 browser PASS +1 opt-in diagnostic SKIP and security clear are retained without rerunning unchanged suites.
+
+Environment: full CFT **Chrome/158.0.8127.107**, Puppeteer26.0.0, Linux x64, extension0.1.0/minimum158. Built executable source SHA256 **`d6a6a2763e68a3b0b60ef0908166b589fe2c0b51168b059ac1b1ead69f10e8af`**. Scratch extension copy adds exact127.0.0.1 HTTP/HTTPS host grants only; production manifest/source unchanged. Fixture-only Chrome create rejection produces an unknown result; clipboard denial injected into the content isolated world. These are failure simulations, not native prompt or native lost-acknowledgement evidence. Browser/server/profile removed in finally.
+
+## Scenarios and observed results
+
+**UAT-P2-1 — AC06 recovery and keyboard control.** Preconditions: actual bound app, authorized shipped content script, working draft/runtime sentinel; fixture denies unpinned create after issuance and clipboard.writeText. Task: keyboard-activate external link, attempt Copy, dismiss without losing place.
+
+COMMAND: `bobp make test-browser ARGS='--import ./build/smith-phase2-probe.mjs --test-name-pattern=Smith.phase2'` (12:04:39, exit0) | EXPECTED: unknown result explains uncertainty without Retry; denied copy offers selectable URL, visible focus and copy-shortcut instructions; Dismiss restores link focus with no source/tab change | ACTUAL: Enter on original anchor opened notice focused on **Copy link**, visible3px outline, “Opening could not be confirmed; check your tabs” and no Retry. Enter on Copy produced **“Link selected. Use your copy shortcut.”**, focused readonly labelled URL and selected its complete value. Tab→Copy→Dismiss, Shift+Tab→Copy, Tab→Dismiss and Space removed notice and restored focus to original external anchor. URL/draft/runtime/navigation sentinel and tab count unchanged; one ledger record remained unknown | HCI HEURISTIC: visibility, recovery, user control, keyboard efficiency | VERDICT: **PASS**.
+
+Observed notice role alert/assertive and changing feedback status/polite are semantic evidence only; **screen-reader speech NOT RUN**. Copy success/system clipboard contents NOT RUN in this added probe. The existing independent product fixture separately covers keyboard Retry and trusted primary/keyboard routing. Targeted runner reports4 passes because3 filtered files are empty file wrappers; this report claims **one added live probe**, not four scenarios.
+
+**UAT-P2-2 — Scope/access disclosure within the same live session.** Preconditions: same bound scratch fixture; options page refreshed. Task: understand readiness, site access and protection limits.
+
+COMMAND: same live probe, options Refresh and rendered-page inspection | EXPECTED: readiness and site-wide access distinguished from bounded managed-pin protection; redirects/account ambiguity disclosed | ACTUAL: “1 of1 apps available across1 normal window”; site-access paragraph states HTTP/HTTPS site-wide paths/ports and separate subdomains, with deny preserving tabs. Visible boundary explains enabled managed pins/configured hostname, ordinary primary/keyboard links, same-host native behavior, supported targets/exclusions, sign-in pause/return, redirect escape and possible different account. At800px viewport text wraps and remains readable. The boundary paragraph is dense but understandable; no required change | HCI HEURISTIC: match to user expectations, visibility, error prevention | VERDICT: **PASS**.
+
+Ignored reproducible probe: `build/smith-phase2-probe.mjs`, reuses setup/server/scratch-copy/teardown from actual `test/browser/links.browser.test.js`; only bounded probe body differs. Visually inspected ignored screenshots `build/smith-phase2-fallback.png` and `build/smith-phase2-options.png` confirm URL selection, focus outline and unclipped notice/disclosure. No production/test-source or task-board changes.
+
+## Limits and handoff
+
+**NOT RUN:** screen-reader speech/assistive-technology acceptance; successful clipboard write; native context-menu/download/form/window.open behavior; native Stable optional prompt/deny/revoke, restore/idle/reload/update; operator-owned real Gmail/Docs/sign-in. DOM semantics and scratch grants do not prove these. Existing tested exclusions/routing remain supported only by their recorded fixture observations; no universal interception or full accessibility claim.
+
+Rubric UAT: scoped criteria linked PASS; actual outcomes/evidence PASS; rejection/data safety PASS; bounded verdict/remaining work PASS. **2 scoped observations PASS,0 failures; no blocking finding.** @Morpheus review Phase2 implementation/contracts next through conductor. Keep native/manual milestone and launch acceptance pending.

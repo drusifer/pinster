@@ -1,0 +1,33 @@
+# Phase 2 implementation evidence
+
+2026-12-03, Neo. Phase1 progression approved; conductor's delayed-detach transfer fix retained. Owner delegated routine implementation/fixes.
+
+TDD red1, 11:40:56: `bobp make test ARGS="--test-name-pattern=gesture"` exit2; `ERR_MODULE_NOT_FOUND extension/background/links.js`. Before production, wrote Chrome-sender/current-document authorization, probe interleavings, immutable gesture replay/lookup, persist-before-create, pre-issue retry vs unknown non-replay, 1000 cap/ten-minute tombstone tests.
+
+Official APIs consulted: [scripting/current-document injection results](https://developer.chrome.com/docs/extensions/reference/api/scripting), [runtime MessageSender](https://developer.chrome.com/docs/extensions/reference/api/runtime#type-MessageSender), [tabs messaging](https://developer.chrome.com/docs/extensions/reference/api/tabs#method-sendMessage). All executable code packaged locally; no new permissions or runtime dependencies.
+
+First green (11:42:02): node26/26. Additional red (11:43:12): missing scripts module and controller.content; saved-issued revoked replay incorrectly became retryable. Fixed issuance-history preservation and integrated synchronous invalidation with serialized controller/script sync; node29/29 green11:43:49.
+
+Content/browser red (11:45:49): `bobp make test-browser ARGS="--test-name-pattern=Phase2"` fails current-script authorization readiness after3000ms; classic content script did not exist. Fixture already uses actual built source, real primary/keyboard/modified input, source draft/runtime sentinel and scratch-only exact loopback host grants. Then implemented classic content script and recovery UI. Practical target boundary is explicitly documented: ordinary _self/_blank supported, named/_top/_parent targets excluded.
+
+Concrete hardening red→green: unrelated ordinary-tab navigation invalidated a working source pin (11:48:44), so revision/injection invalidation is now scoped to affected bound tabs; configuration/permission changes invalidate all. Sender authorization still rechecks revision after awaited APIs. A source-ID/destination-ID collision was exposed by actual browser ledger pruning and stricter adapter binding lookup (11:50:30 red); result now stores `openedTabId` separately from source `tabId`, keeping replay tombstones alive. Permission revocation waking an unloaded controller did not notify cached content authorization (11:53:03 red); handler now invalidates again after hydration. Conductor's old-window detach guard remains intact.
+
+Fixture issues were corrected without broadening grants: background options RAF polling missed actual successful creation, so waits use timer polling; external URL identity is observed through Puppeteer targets because the extension correctly lacks access to external-host URLs. Native javascript-URL activation requires waiting for its browser task; the copy input assertion uses its unique shadow input. An unbounded fixture after 11:53 hung around final background options/worker wake and was stopped by terminating **only** its scratch Chrome; protocol/abort/teardown bounds and bringing options to front before Refresh resolved it. This was not counted as passing evidence. No broad-CDP diagnostics were rerun.
+
+## Implemented scope
+
+- `background/links.js`: current Chrome sender/top-frame/document, current binding/epoch/normal-window/exact-host/grant checks; current top-document probe and checks after awaits; immutable fingerprint per tab/document/gesture; saved issued intent before browser call; same-result replay/lookup, pre-issue Retry, unknown non-replay, ten-minute detail pruning/live-document tombstones and 1000-record cap.
+- `background/scripts.js`: exact granted configured-host dynamic classic registration at document_start, existing eligible-tab injection, idempotent refresh, unregister on missing grants/configuration.
+- `background/reconcile.js`/`worker.js`: link handling shares the hydrated mutation queue; synchronous revision invalidation defeats queued release/revoke/navigation races; trusted UI and content commands remain separate.
+- `content/links.js`: trusted cancelable unmodified primary/keyboard ordinary top-document anchors only; same-host native, external ordinary active unpinned tab in source window; excludes named targets, modifiers/middle/download/frame/forms/scripts/non-HTTP(S); idempotent installation, invalidation/page lifecycle handling, same-ID lookup after lost reply, accessible Retry or Check tabs/Copy/selectable URL/Dismiss. Text-node rendering only; no fallback navigation.
+- Options boundary now describes supported links, site-wide access, exact-host routing, redirect/auth pass-through and account ambiguity.
+
+## Final verification
+
+- `bobp make lint` PASS (11:56:21).
+- `bobp make test` **31/31 PASS** (11:56:22): Phase1/core contracts retained plus authorization/interleaving/ledger/script-sync/controller-invalidation cases.
+- `bobp make test-browser` **4 PASS, 1 opt-in diagnostic SKIP** (11:56:29): 1 bootstrap, 3 product fixtures. Build/source SHA256 `d6a6a2763e68a3b0b60ef0908166b589fe2c0b51168b059ac1b1ead69f10e8af`; full Chrome/158.0.8127.107, Linux x64, minimum158. No new permissions, runtime dependencies, build mechanisms, commits or remotes.
+- `bobp make security-scan` PASS: gitleaks working source/history clean, npm audit0 vulnerabilities (no commit history yet; temporary index leaves real index unchanged).
+- Real Phase2 fixture observes trusted primary and keyboard external links; same-host native navigation; modified/middle/named/frame/javascript exclusions; ordinary unmanaged same-host pages; unchanged app URL/draft/runtime sentinel; lost reply queries existing result; pre-issue refusal and keyboard Retry; unknown outcome with Copy/selectable URL/Dismiss and no Retry; off-host redirect/return preserving binding; supported `worker.close()`/foreground Refresh wake. Chrome API overrides are **fixture-only fault injection**, not production hooks or duplicated routing.
+
+Scratch manifest grants only exact loopback app host, while shipped production manifest remains optional-host-only. This is browser-side-effect evidence, **not native prompt UX**. Profiles/server teardown use finally and timeout abort cleanup. Form/download/window.open handling is excluded by implementation, with broader native UX still available for independent QA; no universal interception guarantee. Native Stable startup/restore/idle lifecycle and actual optional grant/deny/revoke prompts remain pending from Phase1. Real signed-in Gmail/Docs/sign-in **NOT RUN**; no private session or credentials accessed. Milestone2/Gmail and launch acceptance remain unclaimed pending independent QA/security/UX/code review and manual evidence.

@@ -1,0 +1,15 @@
+# Phase 2 and local candidate review — Morpheus
+
+2026-12-03, tasks2.R/C.4. **APPROVE code and local candidate source/artifact consistency. No blocking finding.** This is not full milestone or launch acceptance.
+
+Inspected actual untracked `extension/background/{links,scripts,reconcile,worker,messages,state}.js`, classic content script, manifest, relevant tests and prior core/UI behavior against ARCH§9, ADRs and stories05–06. An empty Git diff was not used as evidence. Read Neo/Trin/Switch/Smith Phase2 reports and Tank's clean-bookend/delivery report. No broad tests or debugger experiments repeated.
+
+The implementation follows the bounded design: one hydration/mutation queue; synchronous configuration/tab revisions invalidate awaited authorization; Chrome sender/top-frame/current-document/epoch/grant/normal-window checks are repeated before issuance. Source `tabId` remains distinct from `openedTabId`, preserving live tombstones. Destination fingerprints prevent changed-destination replay; durable issued intent becomes unknown rather than another browser call. Pre-issuance Retry and uncertain Check tabs/Copy/selectable URL/Dismiss preserve the source. Exact granted-host registration and invalidation keep unmanaged/released/off-host pages outside authorization. Primary/keyboard anchor filtering preserves the documented native exclusions. The Phase1 old-window detach guard and regression remain present.
+
+Retained independent evidence: Trin31/31 Node and4 browser PASS/1 opt-in diagnostic SKIP, Switch no blocking findings with scan/audit0, Smith live keyboard/clipboard-denial recovery and preserved-state observations. Tank's final clean-install/check/package/browser/security/hook bookend passed on unchanged runtime source. Test-first defect hardening and the implementation are proportionate to lifecycle/replay risks; no new runtime dependencies or permissions were introduced.
+
+**Independent artifact inspection:** computed source and built-source SHA256 both `d6a6a2763e68a3b0b60ef0908166b589fe2c0b51168b059ac1b1ead69f10e8af`. Read the ZIP and compared all14 entries byte-for-byte against both `extension/` and `build/extension/`, with identical file allowlists. ZIP SHA256 is `5ff9ead664e245a8a449b565e9f48f7e03dac3763f61292b822989c20bf58565`. Root manifest0.1.0/minimum158 matches recorded full CFT158.0.8127.107; archive contains no tests, tools, runtime dependencies or private profiles. Package identity matches reviewed code.
+
+`rubric LOOP_IMPL: TFIRST=PASS VERIF=PASS MODUL=PASS REGRESS=PASS BUDGET=PASS`.
+
+**Pending:** native installed-Stable startup restore on/off/delayed, optional permission prompts/revoke/regrant, idle/reload/update lifecycle, actual signed-in Gmail/Docs/sign-in, broader native exclusions and remaining assistive-technology/clipboard acceptance. These block affected full milestone/launch acceptance. Documented controlled-worker and scratch-host fixtures are not substitutes. README/MANUAL_VALIDATION correctly label the local candidate and manual work. Proceed with candidate documentation/handoff; do not mark the whole sprint or launch accepted without remaining evidence.

@@ -1,0 +1,19 @@
+{
+  "name": "pinster",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "26.3.1", "npm": "11.16.0" },
+  "packageManager": "npm@11.16.0",
+  "scripts": {
+    "test": "node tools/test.mjs logic",
+    "test-browser": "node tools/test.mjs browser",
+    "lint": "node tools/build.mjs lint",
+    "build": "node tools/build.mjs build",
+    "package": "node tools/build.mjs package",
+    "run": "node tools/run.mjs",
+    "clean": "node tools/build.mjs clean",
+    "distclean": "node tools/build.mjs distclean"
+  },
+  "devDependencies": { "puppeteer": "26.0.0" }
+}

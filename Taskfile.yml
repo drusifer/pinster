@@ -1,0 +1,72 @@
+version: '3'
+env:
+  MISE_DATA_DIR: '{{.TASKFILE_DIR}}/.tools/mise'
+  PATH: '{{.TASKFILE_DIR}}/.tools/bin:{{.TASKFILE_DIR}}/.tools/mise/shims:{{.HOME}}/.local/share/mise/shims:{{.HOME}}/.local/bin:{{.PATH}}'
+tasks:
+  default:
+    aliases: [help]
+    desc: List project tasks
+    silent: true
+    cmds: [task --list]
+  install:
+    desc: Install locked dev dependencies and pinned full Chrome for Testing
+    cmds:
+      - PUPPETEER_SKIP_DOWNLOAD=true npm ci --ignore-scripts
+      - npm exec --no -- puppeteer browsers install chrome@158.0.8127.107
+      - task install-hooks
+  lock:
+    desc: Deliberately create/update npm lockfile after reviewed manifest changes
+    cmds: [PUPPETEER_SKIP_DOWNLOAD=true npm install --package-lock-only --ignore-scripts]
+  verify-hook:
+    desc: Prove staged hook rejects a fabricated credential without modifying real index
+    cmds: [node tools/security.mjs probe-hook]
+  test:
+    desc: Run bootstrap contracts and any product unit/integration tests
+    preconditions:
+      - sh: test -d node_modules/puppeteer
+        msg: Run bobp make install first
+    cmds: ['npm test -- {{.CLI_ARGS}}']
+  test-browser:
+    desc: Build and test real packaged extension in pinned headless CFT
+    cmds:
+      - task build
+      - 'npm run test-browser -- {{.CLI_ARGS}}'
+  lint:
+    desc: Check JavaScript syntax and MV3/package constraints
+    cmds: [npm run lint]
+  build:
+    desc: Validate and copy only extension sources into build/extension
+    cmds: [npm run build]
+  package:
+    desc: Build extension ZIP with manifest at archive root and checksums
+    cmds: [npm run package]
+  run:
+    desc: Load unpacked build in disposable interactive CFT profile
+    cmds:
+      - task build
+      - npm run run
+  clean:
+    desc: Remove generated packages/results while preserving dependencies and build log
+    cmds: [npm run clean]
+  distclean:
+    desc: Clean outputs and project dependencies/browser cache; keep pinned toolchain
+    cmds: [npm run distclean]
+  install-hooks:
+    desc: Install fail-closed staged gitleaks pre-commit hook in local Git
+    preconditions:
+      - sh: git rev-parse --is-inside-work-tree
+        msg: Initialize local Git before installing hooks; no commit required
+    cmds:
+      - chmod +x .githooks/pre-commit
+      - git config core.hooksPath .githooks
+  security-scan-secrets:
+    desc: Scan Git history and all nonignored working source without changing real index
+    cmds: [node tools/security.mjs]
+  security-scan-npm:
+    desc: Audit all locked development dependencies
+    cmds: [npm audit --audit-level=low]
+  security-scan:
+    desc: Run source/history secret scans and npm audit
+    cmds:
+      - task security-scan-secrets
+      - task security-scan-npm
