@@ -70,4 +70,4 @@ Recorded candidate automation: **31 Node tests passed; 4 browser tests passed, w
 
 See [SDLC](docs/SDLC.md) for exact tool pins and build procedures, [stories](docs/USER_STORIES.md) for intended behavior, and [quality strategy](docs/TEST_STRATEGY.md) for required acceptance evidence.
 
-No license grant is provided with this repository.
+See the repository's existing [LICENSE](LICENSE).
