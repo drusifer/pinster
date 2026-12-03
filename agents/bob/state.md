@@ -15,11 +15,11 @@ Both implementation phases passed independent Trin QA, Switch security, Smith li
 - Phase1 transfer race fixed by conductor with red→green regression, retained in Phase2. Reports: `agents/bob/phase1-correction.md` and persona `phase1.md`/`phase2.md`.
 - README and `docs/MANUAL_VALIDATION.md` describe use and unexecuted native/Gmail checks. Oracle C6 scoped docs/SDLC rubric PASS; Mouse notified.
 
-**GitHub request:** Owner separately asked to create a GitHub repo. Default chosen: private `pinster`. This authorizes root to prepare the initial local snapshot and create/push the requested repository once authenticated. **Remote NOT created.** No GitHub CLI (including host), token environment, gh hosts file, git credential helper, or callable GitHub tools were available. GitHub integration searched/suggested, never confirmed connected. Do not claim success or repeat installation suggestions; check latest actual access before proceeding. Local Git exists for hooks, no origin. Persona agents were told not to touch real index/remotes/commits.
+**GitHub request completed:** Owner provided `git@github.com:drusifer/pinster.git`; SSH works. Repository already existed with SHA256 initial commit `98ffc4147efc1cd46d50387250b06c998a939284af3bb50630edabb0032b8439`, .gitignore and GPLv3 LICENSE. Tank preserved that history/license and the reviewed local project through a normal merge and non-force push. Local SHA1 initial snapshot `280195412d2a28daf2a0d0eb919f32cbe46a2f80` was converted by fast-export/import to SHA256 `dfbf4f6394a2f276b390069ff1b78884999c3488493e7763a93f549dd9fe4fc8`; all local/T3 refs retained and file bytes/modes verified. Merge `9410e3b71c98f722d29d30dd52ddeb1f9f66a1cb86bd24d42e22602c3da61b0c` was pushed and remote HEAD verified equal. Protected original metadata/mapping backup: `/var/home/drusifer/.cache/pinster-git-migrations/20261203T185439Z/`. main tracks origin/main; object format SHA256. Final checkpoint commit/push follows these notes; inspect Git HEAD for its actual ID. No force push, app changes or private-profile access.
 
 ## Current Task
 
-**Status:** Local candidate complete; handoff snapshot prepared, GitHub awaiting authentication.
+**Status:** Local candidate complete; GitHub origin connected and preserved histories pushed. Native/manual acceptance remains pending.
 **Owner:** Bob conductor.
 
 - [x] Epic/story/design/strategy/plan and Phase0 bootstrap.
@@ -28,17 +28,17 @@ Both implementation phases passed independent Trin QA, Switch security, Smith li
 - [x] Oracle C6 scoped rubric PASS.
 - [x] Mouse final board/status reconciliation; all persona writes finished.
 - [x] Reviewed source, docs, tests and evidence prepared for root's initial local snapshot on main. Inspect Git HEAD/log to confirm the commit completed after this pre-commit checkpoint.
-- [ ] Requested private GitHub repository creation/push once authenticated.
+- [x] User-provided existing GitHub repository connected and project pushed without force; both histories and remote LICENSE preserved.
 
 **Limits:** Native installed-Chrome session restoration on/off/delayed, actual optional-permission prompts/revocation, idle/reload/update details, real signed-in Gmail/Docs/sign-in, and remaining manual accessibility/native-action checks are NOT RUN. They hold affected milestone/full launch acceptance. A tested local sideload candidate is ready; do not close the entire sprint or claim production/Gmail acceptance.
 
 ## Next Steps
 
-1. All persona writes finished, C6 passed, and C7–C9 remain manual/HOLD. Inspect Git HEAD/log/status before repeating snapshot mutations after interruption; root's initial commit command follows this checkpoint.
-2. Preserve reviewed runtime unchanged. Root is creating the authorized initial local snapshot on `main` (user GitHub repo request); no remote access exists yet. Pre-commit secret scan must run; never bypass hooks.
-3. Final CHAT/state updates were prepared before the snapshot to avoid post-commit working changes. Verify clean tree, read actual commit SHA and archive path for handoff; no need to amend this checkpoint solely to embed its own commit SHA.
-4. Report implementation/test result, ZIP and load instructions concisely. Explicitly say GitHub repo not created and authenticated GitHub access is required; manual Gmail/native checks remain pending.
-5. When GitHub connection arrives, discover its capabilities/owner, create private `pinster` without overwriting an unrelated existing repo, connect origin, push initial source. No PR or store publication requested.
+1. Verify the final checkpoint push result supplied by Tank: exact local/remote HEAD, main upstream and clean working tree. No need to amend this checkpoint to embed its own SHA.
+2. Report repository https://github.com/drusifer/pinster and successful non-force push, preserved existing history/LICENSE, unchanged runtime/ZIP, and concise load instructions.
+3. Keep migration backup metadata and object mapping at the path above. Original SHA1 IDs changed under SHA256; use current Git2.56.1 or another SHA256-capable version.
+4. Preserve native/Gmail/manual acceptance HOLD. GitHub push is source delivery, not evidence of private Gmail or native lifecycle validation.
+5. No further repo creation/authentication requests, commits, tests or source edits are needed for the completed connection task.
 
 Use `bobp make` targets (local mise/Task pins activate via Makefile). Do not rerun unchanged successful suites without a material reason. Headless automated extension tests are allowed; shared preview tools must not be used unasked to verify edits. User's private Chrome/Gmail profile must not be touched to manufacture acceptance.
 

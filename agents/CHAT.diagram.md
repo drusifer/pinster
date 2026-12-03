@@ -293,10 +293,12 @@ sequenceDiagram
     Note right of Mouse: "Final board saved: C.6<br/>scoped Oracle docs/SDLC<br/>rubric PASS, C.7 manual<br/>NOT RUN and C.8/C.9<br/>close/launch HOLD. Local<br/>main/header reflect roo…"
     Bob->>All: "checkpoint"
     Note right of Bob: "Local candidate<br/>complete: code/QA/securi<br/>ty/UX/package/docs/confo<br/>rmance gates PASS, node3<br/>1/browser4+1diagSkip,<br/>ZIP5ff9ead6. Root<br/>preparing a…"
+    Tank->>Bob: "handoff"
+    Note right of Tank: "GitHub connected/pushed<br/>without force:<br/>main9410e3b joins<br/>converted local dfbf4f6<br/>and remote98ffc41,<br/>remote HEAD verified<br/>equal, runtime d6a…"
 ```
 
 ## Phase close so far
 
-- **Oracle**: C6 scoped rubric PASS recorded in Oracle delivery.md: SDLC TRUE/WHOLE/CLEAN/CLASS/CHECK/GAPS PASS using Tank C5, docs accuracy/usability/co…
 - **Mouse**: Final board saved: C.6 scoped Oracle docs/SDLC rubric PASS, C.7 manual NOT RUN and C.8/C.9 close/launch HOLD. Local main/header reflect roo…
 - **Bob**: Local candidate complete: code/QA/security/UX/package/docs/conformance gates PASS, node31/browser4+1diagSkip, ZIP5ff9ead6. Root preparing a…
+- **Tank**: GitHub connected/pushed without force: main9410e3b joins converted local dfbf4f6 and remote98ffc41, remote HEAD verified equal, runtime d6a…
