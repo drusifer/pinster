@@ -58,7 +58,7 @@ function render(status) {
     const ul = document.createElement('ul');
     for (const app of win.apps) {
       const labels = { available: 'Available', suppressed: 'Suppressed until startup or Restore', 'waiting-access': 'Waiting for site access', uncertain: 'Opening could not be confirmed — check your tabs', observing: 'Waiting for restored tabs', missing: 'Missing — use Restore' };
-      ul.append(text('li', `${app.title} (${app.host}): ${labels[app.state]}${app.reused ? '. Reused an existing pin; account identity is unknown' : ''}${app.state === 'available' && !app.access ? '. Site access unavailable; current binding retained' : ''}${app.offHost ? '. Currently away from the app hostname; page preserved' : ''}`));
+      ul.append(text('li', `${app.title} (${app.host}): ${labels[app.state]}${app.reused ? '. Reused an existing pin; account identity is unknown' : ''}${app.state === 'available' && !app.access ? '. Site access unavailable; current binding retained' : ''}${app.offHost ? '. Currently away from the app hostname' : ''}`));
     }
     list.append(ul);
   }

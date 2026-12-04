@@ -1,11 +1,11 @@
 # Domain Model: Pinster
 
 - **Bounded Context:** Bookmark-defined app pins
-- **Status:** Approved domain contracts used by the implemented local candidate; [final code/package review](../agents/morpheus/phase2-review.md) passed; native/manual acceptance pending
+- **Status:** Approved domain contracts (including ADR-0005 off-host recovery in §§4–5) used by the reviewed 0.1.2 candidate; independent [QA](../agents/trin/0.1.2-qa.md), [security](../agents/switch/0.1.2-review.md), [lead review](../agents/morpheus/0.1.2-review.md), and [Tank SDLC conformance](../agents/tank/sdlc-check-0.1.2.md) passed; native/manual acceptance pending
 - **Domain Owners:** Cypher, Morpheus
-- **Last Updated:** 2026-12-02
+- **Last Updated:** 2026-12-04 (status snapshot; baseline domain model authored 2026-12-02)
 
-**Candidate status, 2026-12-03:** Scope/design shaping and implementation have progressed through bounded QA/security/UX review; see [delivery/status evidence](../agents/oracle/delivery.md). The model body preserves historical planning wording, including the former “No implementation exists yet” note; current code exists under `extension/`. Contracts are unchanged. Native Chrome/Gmail acceptance remains [NOT RUN](MANUAL_VALIDATION.md), with no milestone or launch claim.
+**Candidate status, 2026-12-04 (0.1.2):** Version 0.1.2 (source `cc5934c9…`, ZIP `641a1047…`, 90/90 Node and 6 PASS + 1 opt-in SKIP CFT 158) passed independent QA, security, lead code/architecture, and clean SDLC conformance gates (prior 0.1.0/0.1.1 evidence in [delivery.md](../agents/oracle/delivery.md)). The model body preserves historical planning wording, including the former “No implementation exists yet” note; current code exists under `extension/`, and §§4–5 reflect the owner-approved ADR-0005 off-host recovery amendment. Native Chrome Stable/Gmail acceptance remains [NOT RUN](MANUAL_VALIDATION.md), and Web Store 0.1.2 upload/submission remains pending, with no launch claim.
 
 ## 1. Executive Summary & Strategic Context
 
@@ -53,7 +53,7 @@ The per-window root contains bindings, suppressions, and observed status. Invari
 4. Multiple candidates are not permission to delete duplicates. Reuse one deterministically, leave surplus tabs intact, and show the reuse/ambiguity in status. Same-host multi-account definitions may be paired differently after restart; do not reload an app to force a label/account match.
 5. Folder order determines the managed-pin sequence when applying configuration or Restore. Keep unrelated pinned tabs in their existing relative order; place the managed sequence after them. Do not continuously fight a user's tab drag.
 6. Suppressed apps do not reappear from routine bookmark/tab events. A new window has an independent suppression set; a browser startup clears suppressions.
-7. No reconciliation closes an existing tab or resets its URL. Restore fills missing bindings and reapplies order; it does not discard a working app's navigation state.
+7. No reconciliation closes an existing tab or resets its URL. Off-host recovery (ADR-0005) is the one operation that returns a pin to its app. Restore fills missing bindings and reapplies order; it does not discard a working app's navigation state.
 8. Link handling is enabled only for a current binding and granted site access. Revocation, stale messages, or departure from the entry hostname must disable intervention.
 9. Initial setup, startup rediscovery, and Restore for an unbound app require its hostname access. When access is denied/revoked, retain verifiable session bindings, preserve open tabs, and defer unbound reconciliation without blind creation. Show waiting status; Restore cannot bypass the grant. Reconcile after access is granted.
 
@@ -70,7 +70,8 @@ Reusing matching pins is an explicit proposed product rule, not evidence of hist
 | Available app | User closes/unpins | Release binding; suppress recreation in that window. Leave an unpinned tab open. |
 | Available app | User moves tab to another window | Release/suppress source binding; reconcile destination through normal matching. Do not undo the move. |
 | Available app | User rearranges tabs | Accept current order until next configuration application or Restore. |
-| Available app | App navigates or redirects across hosts | Keep binding; pause link handling off the entry hostname. Do not bounce login back. |
+| Available app | Redirect or form submission leaves the host or continues off it, or an unasked departure names the app in its query (sign-in) | Keep binding; pause link handling off the entry hostname. Leave the page until it returns. |
+| Available app | Other navigation leaves the host | Keep binding; open the destination in an ordinary tab and restore the pin ([ARCH section 10](ARCH.md#10-off-host-pin-recovery-012)). |
 | Any configured state | Folder absent | Configuration error; preserve every open tab and offer reselection. |
 | Suppressed app | Restore / browser startup | Clear applicable suppression and reconcile. |
 

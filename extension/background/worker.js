@@ -1,5 +1,8 @@
 import { createController } from './reconcile.js';
 import { handleUI } from './messages.js';
+import { SWEEP_PERIOD } from './recovery.js';
+
+const SWEEP_ALARM = 'pinster-sweep';
 
 let timer;
 const controller = createController(chrome, { schedule(delay) {
@@ -16,13 +19,15 @@ async function run(event, detail) {
   // Hydrate on worker wake; discard unrelated navigation before queueing URLs.
   if (event.startsWith('NAV_') && !controller.navigationRelevant(detail.tabId)) return;
   controller.invalidate(event, detail);
-  try { await ready; const status = await controller.dispatch(event, detail); await publish(status); }
+  try { await ready; const status = await controller.dispatch(event, detail); if (status) await publish(status); }
   catch { await chrome.runtime.sendMessage({ type: 'PINSTER_ERROR', error: 'Pinster could not check your tabs. Refresh status or use Restore after checking your tabs.' }).catch(() => {}); }
 }
 
 // Register synchronously at module evaluation, before hydration/API awaits.
 chrome.runtime.onStartup.addListener(() => run('STARTUP'));
 chrome.runtime.onInstalled.addListener(() => run('BOOT'));
+// Alarms survive worker suspension, unlike timers.
+chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === SWEEP_ALARM) run('SWEEP'); });
 // Navigation intent comes from Chrome, including browser UI, never page messages.
 for (const [api, event] of [['onBeforeNavigate', 'NAV_START'], ['onCommitted', 'NAV_COMMITTED'], ['onHistoryStateUpdated', 'NAV_ROUTE'], ['onReferenceFragmentUpdated', 'NAV_ROUTE'], ['onErrorOccurred', 'NAV_ERROR']]) {
   chrome.webNavigation[api].addListener(detail => { if (detail.frameId === 0) run(event, detail); });
@@ -66,4 +71,6 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   }).catch(() => respond({ ok: false, error: 'The request could not be completed. Select a valid folder or normal window, then refresh status.' }));
   return true;
 });
+// Create only when missing: re-creating on every wake would keep postponing the sweep.
+chrome.alarms.get(SWEEP_ALARM).then(alarm => alarm || chrome.alarms.create(SWEEP_ALARM, { periodInMinutes: SWEEP_PERIOD / 60000 }));
 run('BOOT');

@@ -139,7 +139,7 @@ async function check() {
   const manifest = await json(path.join(root, 'extension/manifest.json'));
   const pkg = await json(path.join(root, 'package.json'));
   assert.equal(manifest.version, pkg.version, 'Package/manifest versions differ');
-  assert.deepEqual([...manifest.permissions].sort(), ['bookmarks', 'scripting', 'storage', 'webNavigation']);
+  assert.deepEqual([...manifest.permissions].sort(), ['alarms', 'bookmarks', 'scripting', 'storage', 'webNavigation']);
   assert.deepEqual([...manifest.optional_host_permissions].sort(), ['http://*/*', 'https://*/*']);
   assert(!manifest.host_permissions?.length, 'Production must retain per-host optional access');
   assert.equal(manifest.content_security_policy.extension_pages, "script-src 'self'; object-src 'self'");

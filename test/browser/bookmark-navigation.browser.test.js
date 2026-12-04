@@ -63,10 +63,11 @@ test('bookmark recovery: browser-UI intent must not leave the destination as the
     const status = await options.evaluate(async () => (await chrome.runtime.sendMessage({ type: 'GET_STATUS' })).status);
     console.log(JSON.stringify({ browser: await browser.version(), intent: 'CDP-emulated auto_bookmark, not native UI', sourceTabId: tab.id, events: evidence.events, managedApp: status.windows[0].apps[0], visibleTabs: evidence.tabs.map(t => ({ id: t.id, pinned: t.pinned, url: t.url })), actualDestination: source.url(), sentinel: await source.evaluate(() => window.appSentinel ?? null) }));
     assert(evidence.events.some(e => e.tabId === tab.id && e.transitionType === 'auto_bookmark' && e.url === destination), 'Chrome must expose emulated bookmark intent');
-    assert.deepEqual(await source.evaluate(() => [window.appSentinel, document.querySelector('#draft').value]), ['working', 'draft']);
+    // Restore loads the recorded app address, so unsaved in-page state is gone.
+    assert.deepEqual(await source.evaluate(() => [window.appSentinel ?? null, document.querySelector('#draft').value]), [null, 'initial']);
     assert.equal(status.windows[0].apps[0].tabId, tab.id);
     assert.equal(evidence.tabs.find(t => t.id === tab.id).pinned, true);
-    const record = Object.values(evidence.state.bookmarkRecoveries)[0];
+    const record = Object.values(evidence.state.recoveries)[0];
     const ordinary = evidence.tabs.find(t => t.id === record.openedTabId);
     assert.equal(ordinary.pinned, false); assert.equal(ordinary.active, true); assert.equal(ordinary.windowId, tab.windowId);
     await worker.evaluate(() => { globalThis.bookmarkProbe = []; });

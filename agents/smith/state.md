@@ -1,30 +1,32 @@
 # Agent State
 
 ## Context
-- 2026-12-03 Web Store bounded review: APPROVE listing/assets/recovery disclosure; report webstore-review.md. Viewed all three actual PNGs and icon locally; copy/provenance/readme/manual agree on bounded direct-bookmark Back/guarded reload with possible unsaved-state loss, broad webNavigation/local URLs and exact-host access. Source ca81d678797593ba6dc5ab54bb348f78b576e77eb97904f09cd40172c94914bb / ZIP163f95a9944ba5f6057089cf4416d5dfaeda42bfea47aa08d2bf46a34c500459. No new runtime acceptance or rerun tests; native UI/Gmail/lifecycle/screen-reader speech not verified. Conductor owns screenshot02 availability/status caption correction, final code gate and account/submission. Smith only added report/updated state/chat; shared worktree has other personas' release changes; no commits/push.
-- Owner delegated routine implementation/review gates; main conductor handles init/personas. Planning Gate1/Gate2 approvals retained in story-gate1.md / architecture-review.md.
-- 2026-12-03: Read Phase1 UI/browser fixtures, task/project/SDLC/TEST_STRATEGY, author/QA/security evidence. Trin Node18/browser3 pass +1 diagnostic skip; Switch no blockers. Source SHA256 `14ca4b2b3990c48ddb950b3a5d334da9ea86b5520bb101db2d2b1c74e0a520e2`.
-- Live Smith evidence: `agents/smith/phase1.md`. Production keyboard setup/waiting/exclusions and scratch-granted two-window Restore/error recovery PASS. Focus/active tab/draft/runtime state/tab preservation observed; no blocking UX finding or application change.
-- Full CFT158.0.8127.107/Puppeteer26.0.0/Linux x64. Scratch grants do not prove prompts. Native Stable lifecycle/prompts, screen-reader speech and Gmail NOT RUN; milestone/launch pending. Broad-CDP diagnostic not claimed solved.
-- Git exists, whole source untracked/no commits. Smith added phase1.md, updated state/chat; ignored build/smith-phase1-probe.mjs retained. No task/source/tool changes.
-- 2026-12-03 Phase2: bounded live UX PASS on source d6a6a2763e68a3b0b60ef0908166b589fe2c0b51168b059ac1b1ead69f10e8af; report phase2.md. One additional actual CFT probe via bobp make test-browser reused existing links fixture setup with isolated-world clipboard denial and uncertain-create injection. Complete readonly URL selection, shortcut feedback, Tab/Shift+Tab and Space Dismiss returning original-anchor focus, source/tab preservation and rendered options disclosure PASS. Notice semantics observed; screen-reader speech/successful clipboard/native prompts/Gmail NOT RUN. No production changes.
-- Smith Phase2 files: agents/smith/phase2.md, state.md and chat. Ignored build/smith-phase2-probe.mjs + two screenshots retained; Tank packaging coordinated after probe finished. Whole repository remains untracked; no commits/remotes by Smith.
+- 2026-12-04 Sprint Close Step 8 (Pinster 0.1.2): **PASS** (bounded live CFT 158 UX + 0.1.2 Web Store screenshot visual review + HCI heuristic audit + UAT & LESSON rubrics); report `agents/smith/sprint1-uat.md`.
+- Candidate identity verified: `0.1.2`, `minimum_chrome_version: "158"`, source SHA256 `cc5934c9ad13f236e685d75a65a58483521159127169b9bba4ba96e6067c56b0`, ZIP `dist/pinster-0.1.2.zip` SHA256 `641a1047f51715c7a736ba60c9ea80c5065871d96fe7c4a7878a4ab2732c5492`.
+- Viewed all 3 recaptured 0.1.2 PNGs (`screenshot-01-setup.png`, `screenshot-02-ready.png`, `screenshot-03-app.png`) locally: PASS, readable, honest demo/status copy, prior 0.1.1 caption nit fixed in `docs/webstore/LISTING.md:51`.
+- Live headless CFT `158.0.8127.107` probes via `TMPDIR=/tmp bobp make test-browser` (exit 0; temporary probe cleaned up, zero repo changes to `extension/`/`dist/`):
+  - Production optional-manifest options UI: 0.1.2 reload/state-loss/sign-in/catch-all boundary copy, ARIA live regions (`alert`/`status`/`polite`), keyboard Tab/Enter/Space flow, `3px` `:focus-visible`, 3 exclusion reasons, and 0 pins on Restore without access — PASS.
+  - Disclosed scratch-loopback recovery/control: CDP-emulated `address_bar` reload-restore opened 1 active ordinary tab and reloaded pin to `/home` (draft reset as disclosed); 302 redirect sign-in stayed in pin with `Currently away from the app hostname` status clearing on return; unpin suppression + keyboard `Restore this window` + missing-folder alert/disabled Restore/tab preservation — PASS.
+- Mandatory rubrics:
+  - `rubric UAT: COVER=PASS STEPS=PASS FAIL=PASS DATA=PASS EVID=PASS`
+  - `rubric LESSON (Restore to a known URL): WHEN=PASS WHAT=PASS RULE=PASS CAUSE=PASS PLACE=PASS`
+  - `rubric LESSON (Loaded URL overtaken): WHEN=PASS WHAT=PASS RULE=PASS CAUSE=PASS PLACE=PASS`
+- Non-blocking HCI backlog themes for retro: replace raw numeric Chrome `windowId` labels with human ordinals (`options.js:57,72`), distinguish held-for-sign-in vs catch-all-latched off-host status (`options.js:61`), and break dense 112-word `.boundary` paragraph (`options.html:44`) into scannable bullets.
+- **NOT RUN / pending operator validation:** native Chrome Stable startup/prompts/idle, native bookmark/address-bar UI, screen-reader speech, real signed-in Gmail (`docs/MANUAL_VALIDATION.md`), and authenticated CWS upload/submission.
+- Prior history retained in `agents/smith/{story-gate1,architecture-review,phase1,phase2,webstore-review}.md`.
 
 ## Current Task
 **Status:** Completed (100%)
 **Assigned to:** Smith
-**Started:** 2026-12-03
-- [x] Completed bounded Web Store copy/actual-asset/recovery disclosure review in webstore-review.md; APPROVE, no UX blocker. Only minor screenshot02 caption correction routed to conductor.
-- [x] Executed task2.U bounded live clipboard-failure/keyboard recovery via bobp make test-browser (12:04:39 exit0).
-- [x] Observed selected readonly full URL and actionable failure feedback; notice focus/Tab/Shift+Tab/Space Dismiss returned focus to original anchor.
-- [x] Verified preserved source draft/runtime/URL/navigation count and unchanged tab count; rendered access/readiness/protection limits understandable.
-- [x] Recorded two scoped passing observations, exact environment/source and NOT RUN boundaries in phase2.md.
-No blocking product finding or new owner gate.
+**Started:** 2026-12-04
+- [x] Viewed all 3 recaptured 0.1.2 Web Store PNG screenshots (`screenshot-01-setup.png`, `screenshot-02-ready.png`, `screenshot-03-app.png`) — PASS.
+- [x] Executed live headless CFT 158 UX probes against built 0.1.2 extension (options UI disclosures/a11y/keyboard + reload-restore/sign-in-stay/suppression/error recovery) and cleaned temporary probe — PASS.
+- [x] Audited user-facing 0.1.2 copy/UI with Nielsen heuristics and logged 3 non-blocking retro polish items.
+- [x] Graded `UAT` rubric and independently graded both `docs/LESSONS.md` entries with `LESSON` rubric (all PASS).
+- [x] Recorded report in `agents/smith/sprint1-uat.md`, updated state, and posted `@all *sprint retro` handoff.
 
 ## Next Steps
-0. For Web Store continuation, read webstore-review.md; conductor finalizes availability/status caption and Morpheus code/account gates. No additional Smith test is required without new runtime/copy changes. Native bookmark UI, lifecycle/Gmail/speech require separate actual execution before acceptance claims.
-1. Conductor routes actual code/contracts and agents/{trin,switch,smith}/phase2.md to Morpheus for2.R; no UX implementation blocker.
-2. Keep native Stable restore/prompts/idle/reload/update and real Gmail pending; never manufacture acceptance with scratch grants/private profile.
-3. At later UX gate, read phase2.md/current TEST_STRATEGY/task.md and run relevant remaining/new flows only; do not infer screen-reader or excluded native-action acceptance from DOM attributes.
+1. Contribute Smith's HCI retro themes during Step 9 (`*sprint retro`) for Cypher's backlog: human window labels, sign-in-held vs sweep-latched status distinction, scannable `.boundary` disclosure formatting, and dedicated per-sprint `UAT_PLAN_SPRINT<N>.md` tracking if desired.
+2. Keep native Chrome Stable lifecycle/prompts/UI, screen-reader speech, and real signed-in Gmail explicitly marked **NOT RUN / pending operator validation** until actually executed by the operator.
 
-*Last updated: 2026-12-03*
+*Last updated: 2026-12-04*

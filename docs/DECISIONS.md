@@ -37,6 +37,8 @@ All entries: **Accepted**, 2026-12-02; decider Morpheus under the owner's approv
 
 ## ADR-0004: Divert supported anchors; preserve app-driven navigation
 
+**Amended by ADR-0005:** anchor handling is unchanged, but app-driven navigation that leaves the host without a redirect or form submission is now recovered afterwards.
+
 **Context/drivers:** Leave Gmail and other apps available after supported external link activations while keeping sign-in and app scripts functional.
 
 | Option | Benefit | Cost / decision |
@@ -45,3 +47,28 @@ All entries: **Accepted**, 2026-12-02; decider Morpheus under the owner's approv
 | Observe all navigation and bounce external destinations back | Wider apparent containment | Too late to preserve page/history and can break sign-in; rejected |
 
 **Outcome/consequences:** Authorize current top document and binding before privileged tab creation. Same-host native behavior stays native; different Google hosts stay separate. App-driven/auth/server redirects pass through without an invented provider allowlist. Persist issuance before one browser call per gesture; uncertain results offer Check tabs/Copy link rather than unsafe repeat. Inline recovery never navigates the app away. Current-document checks and serialized ledgers reduce stale/replay risks but are not an atomic browser transaction. Verify browser fixtures and representative Gmail/sign-in separately; if useful core fails, use the bounded spike path. [Content scripts](https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts), [Runtime sender](https://developer.chrome.com/docs/extensions/reference/api/runtime#type-MessageSender).
+
+## ADR-0005: Recover off-host pins; keep sign-in in the pin
+
+**Accepted** 2026-12-03 by the owner (0.1.2). Reverses the 0.1.1 boundaries "address-bar navigation stays native" and "no periodic off-host reset". Implementation contract: [ARCH section 10](ARCH.md#10-off-host-pin-recovery-012).
+
+**Context/drivers:** Addresses typed into a pin replaced the app, and departures no event handled left it replaced. The owner also found that moving a sign-in to another tab can break it.
+
+| Option | Benefit | Cost / decision |
+|---|---|---|
+| Recover only explicit bookmark intent (0.1.1) | Cannot disturb other flows | Typed and other departures keep the pin replaced; superseded |
+| Event triggers plus periodic sweep, holding redirect/form departures | One recovery path covers entered addresses and missed cases; sign-in stays | 30-second wake-ups, `alarms` permission, script-opened sign-ins can be moved; selected |
+| Sweep every off-host pin | Simplest and most complete | Moves sign-ins, which the owner rejected |
+
+**Outcome/consequences:** Sign-ins stay in the pinned tab when Chrome marks the departure, or a later step of it, as a redirect or form submission, or when a departure the user did not ask for carries a query value pointing back to the app; unknown history is left alone. A bookmark or address-bar destination is explicit intent and is recovered even with such a value. The sweep opens in the background and moves a pin to a destination host once until the user acts. Known exposure: script navigation to a sign-in page with none of those marks is recovered after settling. Verify native address bar, Gmail and real sign-ins manually.
+
+**Revised** 2026-12-04 after QA failed the first 0.1.2 build: match documents by ID and host, hold later sign-in steps and return addresses, background sweep tabs, once per destination host.
+
+**Revised** 2026-12-04 after QA failed the second build; owner accepted. Restore always loads the last verified app URL (bookmark URL if none) for every trigger; `tabs.goBack` is removed. This supersedes the 0.1.1 choice of Back to keep in-page state.
+
+| Restore option | Benefit | Cost / decision |
+|---|---|---|
+| `tabs.goBack`, reload as fallback | Can keep unsaved in-page state | Target is unknowable: Chrome skipped the idle app page onto an old sign-in page, and a fast follow-on navigation beat it; rejected |
+| Load the recorded app URL | Known target; one guard and one issuance | Unsaved in-page state is always lost; the destination stays in the pin's history list; selected |
+
+The restore guard is "pin still off-host and no newer address-bar/bookmark entry, tab or configuration change", never over a held sign-in; opening the destination stays strict. A restore that Chrome shows was overtaken by a navigation already under way is issued once more ([ARCH section 10](ARCH.md#10-off-host-pin-recovery-012)).

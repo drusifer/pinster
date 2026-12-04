@@ -103,7 +103,7 @@ None newly introduced. The approved epic includes exact-host routing, adoption o
 1. **AC-05.1** Given a current granted managed pin on its configured hostname, when I activate a trusted, cancelable, unmodified primary/keyboard ordinary HTTP(S) anchor in its top-level document, then a same-host destination follows native app navigation without Pinster opening an extra tab.
 2. **AC-05.2** Given the same supported activation to a different exact hostname, when Pinster handles it, then exactly one ordinary unpinned tab opens in the source window, and the managed app is not navigated, reloaded, or replaced.
 3. **AC-05.3** Given Gmail as the managed app, when a supported anchor targets `docs.google.com` or another external host, then it is treated as external; a shared `google.com` parent never makes it internal.
-4. **AC-05.4** Given a modifier/middle click, context-menu action, download, named-window target, frame, form, script-driven navigation, `window.open`, browser-UI action, or non-HTTP(S) URL, when that action occurs, then Pinster does not intercept it or claim protection, preserving native behavior.
+4. **AC-05.4** Given a modifier/middle click, context-menu action, download, named-window target, frame, form, script-driven navigation, `window.open`, browser-UI action, or non-HTTP(S) URL, when that action occurs, then Pinster does not intercept it at click time or claim protection; any later off-host recovery follows STORY-PIN-07.
 5. **AC-05.5** Given an ordinary unmanaged tab on the same site or a released binding, when a link is activated, then Pinster does not divert it merely because its hostname has access.
 6. **AC-05.6** `@Switch` Given an invalid, stale-document, non-top-frame, revoked-host, or released-binding link request, when it reaches privileged handling, then it opens no tab; page-supplied identities/URLs cannot authorize an operation outside a current eligible binding.
 
@@ -117,10 +117,27 @@ None newly introduced. The approved epic includes exact-host routing, adoption o
 
 1. **AC-06.1** Given a supported external link whose request is rejected or tab creation fails, when failure is reported, then the app remains on its current page and a visible retry/recovery action is offered; recovery never falls back to navigating the pin away.
 2. **AC-06.2** Given retries or repeated delivery of one link gesture, when recovery completes, then at most one destination tab was created for that gesture; a failed attempt is not presented as success.
-3. **AC-06.3** Given app-driven navigation, authentication, or server redirects across hostnames, when they proceed, then Pinster does not bounce the app back, retains a valid binding, pauses link intervention off-host, and resumes only after return to the configured host with access.
+3. **AC-06.3** Given a pin that leaves its hostname through a server or client redirect or a form submission, makes a later redirect or form step while off it, or leaves without my asking for an address whose query points back to the app, when sign-in proceeds, then Pinster does not move it for the whole off-host trip, retains a valid binding, pauses link intervention off-host, and resumes only after return to the configured host with access.
 4. **AC-06.4** Given a directly clicked supported cross-host sign-in anchor, when activated, then it follows the external-link rule; given a same-host redirector, when its later redirect leaves the host, then it passes through. These limits are disclosed without claiming universal navigation protection.
 5. **AC-06.5** Given release, revocation, or document replacement while a link action is pending, when stale handling arrives, then it neither opens a destination nor reactivates released/revoked intervention; status offers the applicable current recovery action.
 6. **AC-06.6** Given the delivery build in recorded current desktop Stable, when representative real Gmail same-host/external links, Gmail→Docs, and sign-in are exercised, then the app remains useful under the approved boundary. Record observations without private content; failure/unavailable evidence prevents accepting the Gmail outcome and triggers the architecture's bounded investigation path.
+
+---
+
+## STORY-PIN-07: Keep the pin on its app (0.1.2)
+
+**As a** person whose app pin navigated somewhere else,
+**I want** that page moved to an ordinary tab and my app restored,
+**so that** the pin stays useful without breaking sign-in.
+
+### Acceptance Criteria
+
+1. **AC-07.1** Given an on-host managed pin, when I enter an off-host address (URL, search or keyword) or open a direct external bookmark, then one active ordinary tab shows the destination and the pin loads the last verified app address (bookmark address if none), including when that page rewrites its own address, client-redirects or navigates again while recovery is in progress. Unsaved state in the pin is lost.
+2. **AC-07.2** Given an entered address that server-redirects, when the entered hostname is not the app's, then it is recovered; when it is the app's hostname, or cannot be known, then the page stays.
+3. **AC-07.3** Given a departure by redirect or form submission, or one whose history is unknown, when any trigger or the periodic check runs, then the pin is left alone until back on its hostname, including after worker restart.
+4. **AC-07.4** Given another observed departure, when the pin has been off-host, loaded and unchanged for at least 30 seconds, then the periodic check recovers it once into a background tab, not again until the pin has been stably on its hostname, and not again for that destination hostname until I navigate the pin from the address bar or a bookmark, or use Restore.
+5. **AC-07.5** Given same-host navigation, unmanaged or unpinned tabs, or non-HTTP(S) pages, then behavior stays native and no unmanaged URL is stored.
+6. **AC-07.6** Given the destination has been opened but the pin not yet restored, when I enter another address or bookmark, change the tab or configuration, or the pin starts a sign-in, then Pinster does not overwrite it; and an unconfirmed opening or restore is never repeated.
 
 ---
 

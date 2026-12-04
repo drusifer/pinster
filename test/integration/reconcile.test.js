@@ -197,14 +197,14 @@ test('managed navigation remains relevant while configuration APIs are awaited',
   finally { resume(); await status; }
 });
 
-test('navigation during hydrated configuration read invalidates a persisted recovery before Back', async () => {
+test('navigation during hydrated configuration read defers a persisted restore', async () => {
   const f = fixture({ tabs: [{ id: 7, windowId: 1, pinned: true, index: 0, url: 'https://app.test/a' }] });
   await f.make().dispatch('BOOT');
   const binding = Object.values(f.data.session.pinsterState.bindings)[0];
-  f.data.session.pinsterState.bookmarkRecoveries.test = { tabId: 7, windowId: 1, definitionKey: binding.definitionKey, bindingEpoch: binding.epoch,
+  f.data.session.pinsterState.recoveries.test = { tabId: 7, windowId: 1, definitionKey: binding.definitionKey, bindingEpoch: binding.epoch,
     documentId: 'destination', url: 'https://external.test/', returnURL: 'https://app.test/a', phase: 'opened', createdAt: 0 };
   f.chrome.webNavigation = { getFrame: async () => ({ documentId: 'destination', url: 'https://external.test/', documentLifecycle: 'active' }) };
-  f.chrome.tabs.goBack = async id => { f.calls.push(['back', id]); };
+  f.chrome.tabs.update = async id => { f.calls.push(['update', id]); };
   let entered, resume;
   const paused = new Promise(resolve => { entered = resolve; }); const get = f.chrome.bookmarks.get;
   f.chrome.bookmarks.get = async id => { entered(); await new Promise(resolve => { resume = resolve; }); return get(id); };
@@ -252,4 +252,57 @@ test('bookmark reorder keeps existing per-window suppression; regrant adopts bef
   assert.equal((await c.status()).windows[0].apps[1].state, 'waiting-access');
   f.access.add('app.test'); await c.dispatch('PERMISSIONS');
   assert.equal((await c.status()).windows[0].apps[1].tabId, 99); assert.equal(f.liveTabs.length, 2);
+});
+
+// Drives the real controller the way worker.js does, with a navigable pinned app.
+async function navigable() {
+  const f = fixture({ tabs: [{ id: 7, windowId: 1, pinned: true, index: 0, url: 'https://app.test/a', status: 'complete' }] });
+  let frame = { documentId: 'app', url: 'https://app.test/a', documentLifecycle: 'active' };
+  f.chrome.webNavigation = { getFrame: async () => structuredClone(frame) };
+  f.chrome.tabs.update = async id => { f.calls.push(['update', id]); };
+  await f.make().dispatch('BOOT');
+  const go = async (controller, url, overrides = {}, tabId = 7) => {
+    await controller.dispatch('NAV_START', { tabId, frameId: 0, url });
+    const detail = { tabId, frameId: 0, documentId: url, url, transitionType: 'link', transitionQualifiers: [], ...overrides };
+    if (tabId === 7) frame = { documentId: detail.documentId, url, documentLifecycle: 'active' };
+    await controller.dispatch('NAV_COMMITTED', detail);
+  };
+  // Attach rather than spread: `scheduled` is a live getter.
+  return Object.assign(f, { go, created: () => f.calls.filter(call => call[0] === 'create') });
+}
+
+test('alarm sweep in a restarted worker recovers a settled departure but not a form sign-in', async () => {
+  for (const [transitionType, expected] of [['link', 1], ['form_submit', 0]]) {
+    const f = await navigable();
+    await f.go(f.make(), 'https://external.test/', { transitionType });
+    assert.equal(f.created().length, 0);
+    f.setTime(30000);
+    assert.equal(await f.make().dispatch('SWEEP'), undefined, 'A sweep has no status to publish');
+    assert.equal(f.created().length, expected, transitionType);
+    assert.equal(f.calls.filter(call => call[0] === 'update').length, expected);
+    // A sweep leaves the boot observation timer alone.
+    assert.equal(f.scheduled, 2000);
+  }
+});
+
+test('address-bar entry recovers through the controller; unmanaged navigation URLs are never stored', async () => {
+  const f = await navigable(), c = f.make();
+  await f.go(c, 'https://private.test/secret', {}, 55);
+  assert.doesNotMatch(JSON.stringify(f.data), /private\.test/);
+  await f.go(c, 'https://external.test/', { transitionType: 'typed', transitionQualifiers: ['from_address_bar'] });
+  assert.deepEqual(f.created(), [['create', { windowId: 1, url: 'https://external.test/', pinned: false, active: true }]]);
+});
+
+test('Restore lets the sweep move a pin to the same destination host again', async () => {
+  const f = await navigable(), c = f.make();
+  const leave = async (documentId, time) => { await f.go(c, 'https://external.test/', { documentId }); f.setTime(time); await c.dispatch('SWEEP'); };
+  const home = async (documentId, time) => {
+    await f.go(c, 'https://app.test/a', { documentId }); f.setTime(time); await c.dispatch('SWEEP'); f.setTime(time + 30000); await c.dispatch('SWEEP');
+  };
+  await leave('one', 30000); await home('home-one', 60000); await leave('two', 150000);
+  assert.deepEqual(f.created().map(call => call[1].active), [false]);
+  await home('home-two', 180000);
+  await c.dispatch('RESTORE', { scope: 'this', windowId: 1 });
+  await leave('three', 270000);
+  assert.equal(f.created().length, 2);
 });

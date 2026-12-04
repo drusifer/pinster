@@ -1,23 +1,23 @@
 # Agent State
 
 ## Context
-- **Recent decisions:** Conductor requested final bounded C6 status grooming. README and opening notes in ARCH/DOMAIN/PLATFORM_FEASIBILITY/TEST_STRATEGY now separate implemented candidate facts from preserved historical planning prose. Contracts, source/tests/tooling and Tank-owned SDLC were not changed.
-- **Key findings:** QA/security/bounded live UX, Tank clean conformance and Morpheus final code/package review passed on runtime d6a6a276/ZIP5ff9ead6. C6 rubric appended to agents/oracle/delivery.md: SDLC TRUE/WHOLE/CLEAN/CLASS/CHECK/GAPS PASS; grooming ACCURACY/USABILITY/CONSISTENCY PASS within scope; SYNC not applicable, no mirrored/template change or full mirror audit. Native/manual C7 and full close/launch remain on hold.
-- **Important notes:** Root is preparing an authorized local initial snapshot; conductor owns Git/remote work. No license grant is provided. Manual checklist remains NOT RUN; Tank owns SDLC and no SDLC changes were made by Oracle.
+- 2026-12-04 `*ora report SPRINT_1` (post-launch Sprint 1 chat report & archive) complete after Cypher `*pm launch sprint-1` and Mouse closing `C.9` in `task.md`:
+  - Generated `agents/chat_archive/CHAT_SPRINT_1.md` (83,498 bytes, full Sprint 1 conversation from initial user request through Cypher `*pm launch sprint-1` and Mouse `C.9` closeout).
+  - Generated `agents/chat_archive/CHAT_SPRINT_1.diagram.md` (44,657 bytes, sequence diagram archive).
+  - Verified `agents/CHAT.md` cleanly reset with the Sprint 1 archive pointer banner.
+- Earlier 2026-12-04 `*ora groom` (Sprint Close Step 7 for Pinster 0.1.2) complete (`agents/oracle/0.1.2-groom.md`):
+  - Groomed 10 docs (`agents/PROJECT.md`, `README.md`, `docs/TEST_STRATEGY.md`, `docs/DOMAIN.md`, `docs/PLATFORM_FEASIBILITY.md`, `docs/webstore/{SUBMISSION,ASSETS,LISTING,REVIEWER_GUIDE}.md`, `docs/LESSONS.md`).
+  - `rubric SDLC: TRUE=PASS WHOLE=PASS CLEAN=PASS CLASS=PASS CHECK=PASS GAPS=PASS` (`docs/SDLC.md`, read-only).
+  - `rubric DECISION (ADR-0005): WHY=PASS OPTS=PASS CONS=PASS STATE=PASS` (`docs/DECISIONS.md`).
+  - `docs/LESSONS.md` both 2026-12-04 entries self-checked PASS and passed Smith Step 8 UAT.
+  - 136/136 local links OK; rubric hygiene clean; `bobp make store-check` PASS.
+- Earlier 2026-12-04 `*ora ask` anti-loop consult led to owner-approved ADR-0005 reload-by-URL fix shipped in 0.1.2.
 
 ## Current Task
-- **Status:** Complete
-- **Assigned to:** Oracle
-- **Started:** 2026-12-03
-- **Description:** Final C6 documentation/status grooming and explicit SDLC/docs rubric disposition.
-- **Progress:** Current reports and SDLC/template rubric reviewed; final C6 mapping saved in delivery.md. Manual checklist unchanged/NOT RUN. Existing local-link/conformance evidence reused; rubric marker check clear; no tests rerun.
-- **Blockers:** None for this assigned grooming scope.
-- **Consultations:** Conductor requested final rubric reconciliation for Mouse; Morpheus approval and Tank existing conformance read directly.
+- **Status:** Complete (`*ora report SPRINT_1` archived Sprint 1 chat and reset `agents/CHAT.md`). No edits to `docs/SDLC.md` or `extension/`; no `git commit` or `git push`.
+- **Assigned to:** Owner / conductor (Sprint 1 complete; native Chrome Stable/Gmail manual validation, `git commit`/`git push`, and Web Store 0.1.2 upload/submission remain owner actions).
 
 ## Next Steps
-- **Immediate next action:** Mouse marks scoped C6 done using delivery.md rubric disposition; conductor handles authorized snapshot and candidate communication. Operator records manual outcomes before native/Gmail acceptance.
-- **Waiting on:** Operator-owned native Chrome/Gmail/manual evidence for C7 and full close/launch; no blocker remains for scoped C6.
-- **Planned work:** No additional work authorized for this bounded task. Keep historical contract bodies intact unless their owners request substantive revision.
+- Ready for Sprint 2 planning when owner initiates next sprint.
 
----
-*Last updated: 2026-12-03*
+*Last updated: 2026-12-04*

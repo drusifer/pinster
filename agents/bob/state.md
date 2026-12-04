@@ -52,4 +52,27 @@ Prior 0.1.0 baseline: both implementation phases passed independent Trin QA, Swi
 6. Keep native/manual acceptance and full-sprint launch gaps distinct from prepared-store-candidate approval. Root-owned unused browser tabs were closed before handoff.
 
 ---
-Last updated: 2026-12-03.
+Last updated: 2026-12-03. Rechecked on owner request: store-check PASS, ZIP identical to extension/, ready to upload; owner-selected publisher account is in docs/webstore/SUBMISSION.md (registration owner-confirmed). That doc edit and chat logs are uncommitted.
+
+**Update 2026-12-03 (supersedes older account-state and Next Steps above):** owner created the Web Store draft and reports UX testing works as expected (checks not itemized). Not yet submitted. Do not create a second item.
+
+**Update 2026-12-04 (Sprint 1 Complete — Pinster 0.1.2):**
+- Owner approved reload-restore (`tabs.update` to `lastGoodURL || binding.url`, removing `tabs.goBack`) and requested sprint completion.
+- Neo implemented 0.1.2 unified off-host recovery (`extension/background/recovery.js`, `alarms` 30s sweep, sign-in-stays rule, single re-issue `overtakenBy`/`retried` + `check()` queued-commit guard); fixed Trin iteration-3 lifecycle-guard findings with 4 new red→green regression tests.
+- All Sprint 1 & Sprint Close gates **PASS**:
+  - **Trin QA** (`agents/trin/0.1.2-qa.md`): 90/90 Node, 6 PASS + 1 explicit opt-in SKIP CFT `158.0.8127.107`, lint, store-check, 19/19 byte-identical ZIP.
+  - **Switch Security** (`agents/switch/0.1.2-review.md`): `security gate (0.1.2): No blocking findings`, gitleaks 0 leaks, npm audit 0 vulnerabilities, `verify-hook` PASS.
+  - **Morpheus Lead** (`agents/morpheus/0.1.2-review.md`): `APPROVE`, `rubric LOOP_IMPL` all PASS.
+  - **Tank SDLC Conformance** (`agents/tank/sdlc-check-0.1.2.md`): full clean rebuild (`distclean`→`install`→`lint`→`test`→`build`→`package`→`test-browser`→`security-scan`→`verify-hook`→`store-check`) PASS with deterministic hashes; `docs/SDLC.md` updated.
+  - **Oracle Docs Groom & Archive** (`agents/oracle/0.1.2-groom.md`): `rubric SDLC` all PASS, `rubric DECISION (ADR-0005)` all PASS, 136 local links 0 broken; Sprint 1 chat archived to `agents/chat_archive/CHAT_SPRINT_1.md` & `.diagram.md` and `agents/CHAT.md` cleanly reset.
+  - **Smith Step 8 UAT** (`agents/smith/sprint1-uat.md`): live CFT 158 options + recovery probes PASS, 3/3 recaptured 0.1.2 PNG screenshots visually inspected PASS, `rubric UAT` and both `rubric LESSON` entries PASS.
+  - **Mouse Board & Retro** (`task.md`, `agents/mouse/sprint_log.md`): 41 unique Sprint 1 items completed (`2×L1`, `18×L2`, `21×L3`); 3×L2 owner/external store steps (`R.3`–`R.5`) remain pending.
+  - **Cypher Launch** (`ROADMAP.md`, `CHANGELOG.md`): `*pm launch sprint-1` posted; retro backlog added to `ROADMAP.md`; `CHANGELOG.md` created.
+- **Reviewed 0.1.2 Artifact Identities:**
+  - Source SHA256 (`build/package.json`): `cc5934c9ad13f236e685d75a65a58483521159127169b9bba4ba96e6067c56b0`
+  - ZIP (`dist/pinster-0.1.2.zip`) SHA256: `641a1047f51715c7a736ba60c9ea80c5065871d96fe7c4a7878a4ab2732c5492`
+- **Pending Owner Decisions / External Actions (not executed by agents):**
+  1. Commit and push the 0.1.2 changes to `origin/main` (required so the public GitHub `PRIVACY.md` URL reflects 0.1.2's `alarms` / off-host recovery updates).
+  2. Upload `dist/pinster-0.1.2.zip` to the existing Chrome Web Store draft (replacing 0.1.1), verify live privacy definitions/certifications, and submit; then record item ID/status in `docs/webstore/SUBMISSION.md`.
+  3. Operator-side manual checks in `docs/MANUAL_VALIDATION.md` (native Chrome Stable startup/prompts/idle/bookmark/address-bar UI, screen-reader speech, real signed-in Gmail).
+

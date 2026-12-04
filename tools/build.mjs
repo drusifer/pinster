@@ -27,7 +27,7 @@ export function validateManifest(manifest, browserMajor) {
   assert.equal(manifest.minimum_chrome_version, String(browserMajor), 'Minimum must match tested Stable major');
   assert.equal(manifest.background?.type, 'module', 'Module worker required');
   assert.equal(manifest.content_security_policy?.extension_pages, "script-src 'self'; object-src 'self'", 'Packaged executable code required');
-  assert.deepEqual([...manifest.permissions].sort(), ['bookmarks', 'scripting', 'storage', 'webNavigation']);
+  assert.deepEqual([...manifest.permissions].sort(), ['alarms', 'bookmarks', 'scripting', 'storage', 'webNavigation']);
   assert.deepEqual([...manifest.optional_host_permissions].sort(), ['http://*/*', 'https://*/*']);
   assert(!manifest.host_permissions?.length, 'Site access must be optional');
   assert(!manifest.externally_connectable, 'External message interface forbidden');

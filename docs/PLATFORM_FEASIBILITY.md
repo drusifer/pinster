@@ -1,10 +1,8 @@
 # Pinster platform feasibility
 
-**Final candidate review update:** [Morpheus approved the code and package](../agents/morpheus/phase2-review.md). This supersedes the pending final-review status in the earlier snapshot below; native/manual acceptance remains pending.
+**Candidate status, 2026-12-04 (0.1.2):** The approved per-host-access design plus 0.1.2 off-host pin recovery (`webNavigation` + 30s `alarms` per [ADR-0005](DECISIONS.md)) passed independent automated [QA](../agents/trin/0.1.2-qa.md) (90/90 Node, 6 PASS + 1 opt-in SKIP CFT `158.0.8127.107`), [security](../agents/switch/0.1.2-review.md), [lead code/architecture review](../agents/morpheus/0.1.2-review.md), and [Tank clean SDLC conformance](../agents/tank/sdlc-check-0.1.2.md) (source `cc5934c9…`, ZIP `641a1047…`, manifest minimum `158`; earlier 0.1.0/0.1.1 delivery evidence in [delivery.md](../agents/oracle/delivery.md)). This supersedes planning-time absence/pending-review notes below, not the documented platform limits. Native Chrome Stable prompts/restore/idle, real Gmail ([manual validation](MANUAL_VALIDATION.md)), and Web Store 0.1.2 upload/submission remain pending; no launch acceptance is claimed.
 
 Tank, 2026-12-02. **Historical Epic Step 3 feasibility review.** The body records the proposal and evidence available at shaping time, including its then-pending access approval and absence of implementation. Read with [ARCH.md](ARCH.md), [DOMAIN.md](DOMAIN.md), and [SDLC.md](SDLC.md).
-
-**Candidate status, 2026-12-03:** The approved per-host-access design is implemented, with full CFT 158.0.8127.107 fixture evidence, manifest minimum 158 and a clean local package. Bounded QA/security/UX passed; final code/candidate review remains pending at this snapshot. [Delivery/status evidence](../agents/oracle/delivery.md) supersedes planning-time absence/approval notes below, not the documented platform limits. Native Stable prompts/restore/idle and real Gmail remain [NOT RUN](MANUAL_VALIDATION.md); no milestone or launch acceptance is claimed.
 
 ## Platform and compatibility
 
@@ -28,7 +26,7 @@ The worker can stop after inactivity; persist settings locally and bindings/supp
 
 No restored-session completion barrier is established in the reviewed contract. Late-restored pins and off-host authentication tabs remain risks: use matching/adoption and repeated observations, preserve surplus tabs, and do not claim universal duplicate-free startup from documentation. ARCH.md's bounded spike applies if browser evidence fails or a stronger guarantee is requested.
 
-Local-only architecture implies no Pinster hosting bill; work scales with configured apps × normal windows. Avoid periodic polling, unbounded URL logs, or indefinite operation records. Actual resource use remains unmeasured. Local development can load an unpacked extension. A future store release needs a ZIP, publisher setup, disclosures, and review; registration has a one-time fee. Distribution channel/spending are not committed by this epic. [Load unpacked](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world), [Store publishing](https://developer.chrome.com/docs/webstore/publish), [Publisher registration](https://developer.chrome.com/docs/webstore/register).
+Local-only architecture implies no Pinster hosting bill; work scales with configured apps × normal windows. Avoid unbounded URL logs or indefinite operation records. (0.1.2 adds one 30-second alarm for off-host recovery, ADR-0005; no keepalive.) Actual resource use remains unmeasured. Local development can load an unpacked extension. A future store release needs a ZIP, publisher setup, disclosures, and review; registration has a one-time fee. Distribution channel/spending are not committed by this epic. [Load unpacked](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world), [Store publishing](https://developer.chrome.com/docs/webstore/publish), [Publisher registration](https://developer.chrome.com/docs/webstore/register).
 
 ## Evidence required before delivery
 

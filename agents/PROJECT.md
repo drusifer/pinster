@@ -7,7 +7,7 @@ by `bobp update`, so project instructions belong here. Keep it short; link to de
 -->
 
 ## What this is
-Pinster is a local Manifest V3 Chrome extension: one bookmark folder defines ordered app pins in normal windows, with bounded external-link protection and direct-bookmark recovery. Reviewed version0.1.1 adds `webNavigation` and guarded Back/reload recovery; reload can lose volatile page state. Automated QA/security/UX/code and store-kit checks passed; native lifecycle/Gmail acceptance and authenticated Web Store submission remain pending.
+Pinster is a local Manifest V3 Chrome extension: one bookmark folder defines ordered app pins in normal windows, with bounded external-link protection and off-host pin recovery. Version 0.1.2 recovers bookmark and address-bar departures at once and others through a 30-second alarm sweep; redirect/form sign-ins stay in the pin; reload discards volatile page state. 0.1.2 passed independent QA (90/90 Node, 6 PASS + 1 opt-in SKIP CFT 158; `agents/trin/0.1.2-qa.md`), security (`agents/switch/0.1.2-review.md`), lead code/architecture review (`agents/morpheus/0.1.2-review.md`), and Tank clean SDLC conformance (`agents/tank/sdlc-check-0.1.2.md`; source `cc5934c9`, ZIP `641a1047`). Native Chrome Stable lifecycle/prompts/idle/UI, real Gmail acceptance (`docs/MANUAL_VALIDATION.md`), and Web Store 0.1.2 upload/submission remain pending.
 
 ## Stack and layout
 - **Languages/runtimes:** JavaScript ES modules, Node26.3.1/npm11.16.0; no runtime dependencies. Dev-only Puppeteer26.0.0/full CFT158.0.8127.107 Stable; manifest minimum158.
@@ -40,6 +40,6 @@ Run through `bobp make <target>` where a Makefile exists; `docs/SDLC.md` is auth
 - Never operate on the owner's real browser profile/private Gmail to manufacture acceptance. Use isolated test profiles; mark unavailable real Gmail evidence pending.
 
 ## Known traps
-- Test commands print bootstrap-only status until product suites exist. A load smoke is not product acceptance.
+- A browser load smoke or CFT fixture run is not native Chrome Stable or real Gmail acceptance (`docs/MANUAL_VALIDATION.md` remains NOT RUN). Prefix `TMPDIR=/tmp` before `bobp make test-browser` if the shell `TMPDIR` is long (Linux 108-byte `sun_path` limit; see `docs/SDLC.md` §9).
 - CFT is full browser, not old headless shell. Wait for worker startup before enumerating extensions.
 - Secret source scans use a temporary index and leave the real Git index intact. Root handles the separately authorized repository snapshot and GitHub setup.

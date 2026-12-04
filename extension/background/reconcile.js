@@ -4,7 +4,7 @@ import { hostPatterns, hostname } from '../core/policy.js';
 import { bindingKey, emptySession, loadState } from './state.js';
 import { createLinkHandler } from './links.js';
 import { createScriptSync } from './scripts.js';
-import { createBookmarkRecovery } from './bookmarks.js';
+import { createRecovery } from './recovery.js';
 
 // All browser mutations, hydration and persistence share one queue. Event handlers
 // never mutate state outside it, including timers and UI commands.
@@ -20,12 +20,12 @@ export function createController(chrome, { now = Date.now, schedule = () => {} }
   const binding = tabId => {
     const bound = Object.values(state?.bindings || {}).find(value => value.tabId === tabId);
     const app = bound && apps.find(app => app.key === bound.definitionKey);
-    return app ? { ...bound, host: app.host } : null;
+    return app ? { ...bound, host: app.host, url: app.url } : null;
   };
   const links = createLinkHandler(chrome, { state: () => state, binding, revision: tabId => `${revision}:${tabRevisions.get(tabId) || 0}`, now, save });
-  const bookmarks = createBookmarkRecovery(chrome, { state: () => state, binding, ownsTab, now, save });
+  const recovery = createRecovery(chrome, { state: () => state, binding, ownsTab, now, save });
   function invalidate(event, detail = {}) {
-    bookmarks.invalidate(event, detail);
+    recovery.invalidate(event, detail);
     const changed = ['STARTUP', 'SELECT_FOLDER', 'BOOKMARKS', 'PERMISSIONS', 'TAB_REMOVED', 'TAB_DETACHED', 'TAB_REPLACED', 'WINDOW_REMOVED'].includes(event)
       || event.startsWith('NAV_') || (event === 'TAB_UPDATED' && ('url' in detail.change || 'pinned' in detail.change || detail.change.status === 'loading'));
     if (!changed) return;
@@ -147,9 +147,8 @@ export function createController(chrome, { now = Date.now, schedule = () => {} }
       view.windows.push({ id: win.id, apps: appViews, observing });
     }
     view.error = error;
-    await bookmarks.seed(targets);
-    const recoveryDelay = await bookmarks.check();
-    if (recoveryDelay !== null) nextDelay = Math.min(nextDelay, recoveryDelay);
+    await recovery.seed(targets);
+    await recovery.check();
     await links.prune();
     try { await scripts.sync(apps, access, targets); }
     catch { view.error = 'Link protection could not be enabled. Check site access, then refresh status.'; }
@@ -162,7 +161,14 @@ export function createController(chrome, { now = Date.now, schedule = () => {} }
     if (!loaded) { ({ state, folderId } = await loadState(chrome)); loaded = true; invalidate(event, detail); }
     error = null;
     if (event === 'STARTUP') state = emptySession();
-    if (event.startsWith('NAV_')) { await readConfiguration(); await bookmarks.observe(event, detail); }
+    if (event.startsWith('NAV_')) { await readConfiguration(); await recovery.observe(event, detail); }
+    if (event === 'SWEEP') {
+      // The periodic catch-all only revisits managed pins; it does not reconcile.
+      await readConfiguration();
+      await recovery.sweep();
+      await save();
+      return;
+    }
     if (event === 'SELECT_FOLDER') {
       folderId = detail.folderId;
       await chrome.storage.local.set({ schemaVersion: 1, folderId });
@@ -178,6 +184,7 @@ export function createController(chrome, { now = Date.now, schedule = () => {} }
     }
     if (event === 'RESTORE') {
       for (const key of Object.keys(state.suppressions)) if (detail.scope === 'all' || JSON.parse(key)[0] === detail.windowId) delete state.suppressions[key];
+      recovery.reset(Object.values(state.bindings).filter(value => detail.scope === 'all' || value.windowId === detail.windowId).map(value => value.tabId));
     }
     if (event === 'WINDOW_CREATED') observe(detail.windowId);
     if (event === 'TAB_REMOVED' && detail.isWindowClosing) {

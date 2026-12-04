@@ -8,7 +8,11 @@ Runtime icons: extension/icons/icon-{16,32,48,128}.png. Store upload icon: asset
 
 `bobp make store-prepare` runs icons, package, screenshots and store-check. Checks require final manifest icon mappings, current version/permission listing and ZIP,1280×800 screenshots, PNG dimensions and matching source provenance. Assets must be reviewed visually before submission. The targets prepare files only; no upload/publisher account/fees/terms are automated.
 
-## Captured release-kit evidence
+## 0.1.2 captures
+
+2026-12-04, Neo: `bobp make store-prepare` then `store-check` PASS (pinned CFT 158.0.8127.107). Screenshots were recaptured from 0.1.2; they were not visually re-reviewed by Tank or Smith. Runtime source SHA256 `cc5934c9ad13f236e685d75a65a58483521159127169b9bba4ba96e6067c56b0`; ZIP `dist/pinster-0.1.2.zip` SHA256 `641a1047f51715c7a736ba60c9ea80c5065871d96fe7c4a7878a4ab2732c5492`. Independent 0.1.2 [QA](../../agents/trin/0.1.2-qa.md), [security](../../agents/switch/0.1.2-review.md), [lead review](../../agents/morpheus/0.1.2-review.md), and [Tank clean SDLC conformance](../../agents/tank/sdlc-check-0.1.2.md) subsequently verified `store-check` PASS and 19/19 byte-identical ZIP/source hashes; visual re-review of the recaptured 0.1.2 PNGs remains pending (Smith UAT).
+
+## Captured release-kit evidence (0.1.1)
 
 Individual commands actually executed: store-icons PASS16:15:15; store-screenshots PASS16:31:23; package PASS16:31:29; store-check PASS16:31:52. No duplicate composite run is claimed. Full Chrome158.0.8127.107, Linux x64; isolated profiles/server cleaned. Source/version/browser/capture hashes: assets/webstore/provenance.json. Runtime0.1.1 source SHA256 `ca81d678797593ba6dc5ab54bb348f78b576e77eb97904f09cd40172c94914bb`; ZIP dist/pinster-0.1.1.zip SHA256 `163f95a9944ba5f6057089cf4416d5dfaeda42bfea47aa08d2bf46a34c500459`. All ZIP entries match current extension source bytes; no dev/private artifacts. Icons/screenshots/source/version/manifest/listing-row consistency passed; this does not certify every listing/privacy sentence or an authenticated dashboard. Trin was explicitly given shared-writer clearance for independent release QA.
 
