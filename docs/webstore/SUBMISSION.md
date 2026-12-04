@@ -9,7 +9,7 @@ Status, December 3, 2026: **reviewed release kit ready; publisher sign-in requir
 - Store icon: `assets/webstore/icon-128.png`; runtime icons16/32/48/128 are included in the ZIP.
 - Screenshots: `assets/webstore/screenshot-01-setup.png`, `screenshot-02-ready.png`, `screenshot-03-app.png` (each1280×800). [Provenance](../../assets/webstore/provenance.json) records actual captures and file/source hashes.
 - [Listing](LISTING.md), [reviewer instructions](REVIEWER_GUIDE.md), [privacy declarations](PRIVACY_DECLARATIONS.md), and [privacy policy](../../PRIVACY.md).
-- Intended public privacy URL: https://github.com/drusifer/pinster/blob/main/PRIVACY.md. Verify anonymous access after pushing the policy before entering it in the dashboard.
+- Public privacy URL: https://github.com/drusifer/pinster/blob/main/PRIVACY.md. Published in source commit `87b9d21`; the rendered policy was verified in the shared browser while GitHub offered Sign in, without requiring login, on December 3, 2026.
 
 ## Verified release evidence
 

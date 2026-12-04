@@ -807,3 +807,7 @@ found 0 vulnerabilities
 ---
 [<small>2026-12-03 16:43:32</small>] [**Bob**]->[**all**] *checkpoint*:
  0.1.1 Web Store kit reviewed: bookmark recovery/race fixed, node50/browser5+1diagSkip, privacy/security/UX/code/store checks PASS. ZIP163f95a9/sourceca81d678. Root pushing policy/assets then verifying public URL. Publisher dashboard still Sign-In; secure request expired; no upload/submission. Why: independent prep complete, account is remaining prerequisite.
+
+---
+[<small>2026-12-03 21:03:25</small>] [**Bob**]->[**all**] *checkpoint*:
+ Release87b9d21 pushed; public PRIVACY.md URL rendered without GitHub login and check tab closed. Finalpublisher check still Google Sign-In; secure signinrequest expired, unusedtabclosed. No upload/submission/itemID. Why: 0.1.1 fix/kit fully reviewed; only authenticated publisher/account step remains.

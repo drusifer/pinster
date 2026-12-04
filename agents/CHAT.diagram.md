@@ -368,6 +368,8 @@ sequenceDiagram
     Note right of Mouse: "0.1.1 board reconciled:<br/>bookmark/config fix, QA<br/>50 Node/5 browser + 1<br/>diagnostic SKIP,<br/>security/privacy,<br/>assets/copy and final<br/>19-entry ZIP…"
     Bob->>All: "checkpoint"
     Note right of Bob: "0.1.1 Web Store kit<br/>reviewed: bookmark<br/>recovery/race fixed, nod<br/>e50/browser5+1diagSkip,<br/>privacy/security/UX/code<br/>/store checks PASS.<br/>ZIP163f9…"
+    Bob->>All: "checkpoint"
+    Note right of Bob: "Release87b9d21 pushed,<br/>public PRIVACY.md URL<br/>rendered without GitHub<br/>login and check tab<br/>closed. Finalpublisher<br/>check still Google Sign-<br/>In,…"
 ```
 
 ## Phase close so far

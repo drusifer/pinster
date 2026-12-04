@@ -19,7 +19,7 @@ Prior 0.1.0 baseline: both implementation phases passed independent Trin QA, Swi
 
 ## Current Task
 
-**Status:** Reviewed Web Store kit0.1.1 ready; source/policy push and public URL verification next. Actual submission blocked by publisher sign-in.
+**Status:** Reviewed Web Store kit0.1.1 committed/pushed; public privacy URL verified. Actual submission blocked by publisher sign-in.
 **Owner:** Bob conductor. Owner explicitly requested Web Store publication and delegated routine team decisions. No new routine approval gate.
 
 ### Completed work
@@ -39,16 +39,17 @@ Prior 0.1.0 baseline: both implementation phases passed independent Trin QA, Swi
 - Root dashboard tab tab_1_4602f36a-87f3-447e-b74a-8093c8442b3f was still Google Sign-In at last check; registration/payment status and publisher/contact verification unknown.
 - Optional registered-account question received no recorded answer. Secure sign-in confirmation request in exec cell g10:12 **completed with timed_out**; no secretRef/file or authenticated access received. Do NOT wait on/reuse that completed cell or assume elapsed time is authorization.
 - First item requires developer dashboard creation/upload (official API supports subsequent updates only). Preparation is reproducible via Make targets; no fake API deployment path. User has already authorized submission once account and concrete package prerequisites are satisfied.
-- Public privacy URL to verify after push: https://github.com/drusifer/pinster/blob/main/PRIVACY.md. Repository is confirmed Public. Source/policy has not yet been pushed for this release at this checkpoint.
+- Release source/policy commit87b9d21 pushed successfully to origin/main. Public https://github.com/drusifer/pinster/blob/main/PRIVACY.md rendered the policy without requiring GitHub sign-in (Sign in link remained available). Temporary policy-check tab closed. Publisher dashboard was rechecked and remained Google Sign-In; unused root-owned tab was closed. There is no authenticated publisher session or store item. Reopen dashboard in a future authorized resume; old tab/cell IDs are no longer live.
 - Native bookmark-bar behavior/prompts/startup/idle and signed-in Gmail remain NOT RUN; do not claim them or Google approval.
 
 ## Next Steps
-1. Commit/push reviewed0.1.1 source/assets/privacy/docs on main with normal hooks; no app/build writers remain. Git is SHA256 and SSH origin works. Preserve remote history, no force push; inspect HEAD/status before repeating any mutation after interruption.
-2. Verify public privacy URL after push with the shared browser (user's store workflow); inspect actual rendered policy then close the temporary check tab. No need to rebuild or rerun unchanged successful runtime tests for documentation-only cleanup.
-3. Update a final checkpoint recording successful source push/public privacy verification, account still signed out, and prepared submission paths; commit/push checkpoint if needed so tree is clean. Do not embed a self-referential commit SHA; actual Git log is authoritative.
-4. Inspect actual publisher dashboard again before claiming account access. If still signed out, report exact remaining account prerequisite and no upload/submission; the sign-in request already timed out. Close unused root-owned tab before final unless user controls/uses it; never close a human-owned tab.
-5. On future authenticated resume, inspect existing items/drafts before creating/uploading to avoid duplicate side effects. Use SUBMISSION.md/listing/reviewer/privacy fields and PNGs, verify actual account/form definitions/certifications/distribution. Do not invent legal/account declarations or pay an unspecified registration fee.
-6. Submit for review under existing user authorization when account is ready; record item URL/status. Submitted/under review is not published. No PR/store item currently exists from this work.
+
+1. Final checkpoint commit/push follows this update; inspect actual Git HEAD/status/remote before repeating mutations after interruption. Source commit87b9d21 contains the reviewed0.1.1 code and policy; runtime/ZIP remain ca81d678…/163f95a9… with all checks passed. Do not rerun unchanged successful suites for documentation-only checkpoints.
+2. Report prepared ZIP, reviewed recovery fix, public privacy URL and account prerequisite. **No Web Store item uploaded/submitted/published.** Publisher sign-in request expired; no account identity, registration/payment state, publisher/item ID or verified contact data known.
+3. On resumed publisher access, call preview_status first, open fresh Developer Dashboard if needed, and verify actual authenticated account. Do not reuse closed tab IDs, completed exec cell g10:12 or past secret references. Use secure account requests for owner-only login; no passwords/codes in chat or private-profile scraping.
+4. Inspect existing drafts/items before initial creation/upload so an interrupted action is not duplicated. Follow docs/webstore/SUBMISSION.md and prepared listing/reviewer/privacy/PNG files; live form definitions, account declarations, certifications and distribution still require actual verification.
+5. User already authorizes submission; no routine approval gate. Submit once prerequisites hold, record item URL/status and distinguish under-review from published. Do not invent identity/trader answers, pay an unspecified registration fee or claim native/Gmail tests that were not run.
+6. Keep native/manual acceptance and full-sprint launch gaps distinct from prepared-store-candidate approval. Root-owned unused browser tabs were closed before handoff.
 
 ---
 Last updated: 2026-12-03.
