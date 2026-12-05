@@ -34,6 +34,7 @@ Run through `bobp make <target>` where a Makefile exists; `docs/SDLC.md` is auth
 ## Working rules
 - Owner delegated routine decisions/review gates; use persona subagents and task.md phases.
 - Root conductor handles separately requested GitHub repo; no incidental commits/remotes/publication by persona agents.
+- **Never release anything that hasn't been merged first:** nothing may be released (`store-upload` / `store-publish`) unless committed on a clean working tree, merged to `main`, and pushed to `origin/main` first (enforced fail-closed by `verifyGitReleaseState` in `tools/store-api.mjs`; no env-var bypass).
 - Preserve app state/surplus/unrelated tabs. Per-host grants are required for unbound restoration as well as link protection.
 
 ## Do not touch

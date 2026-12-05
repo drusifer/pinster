@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash, createPrivateKey, createSign } from 'node:crypto';
 import { lstat, readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -20,6 +21,23 @@ export const VALID_COMMANDS = new Set(['status', 'upload', 'publish']);
 
 const VERSION_RE = /^\d+\.\d+\.\d+(\.\d+)?$/;
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
+const GIT_SHA_RE = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i;
+const GIT_OVERRIDE_ENV_VARS = new Set([
+  'GIT_DIR',
+  'GIT_WORK_TREE',
+  'GIT_INDEX_FILE',
+  'GIT_COMMON_DIR',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_CEILING_DIRECTORIES',
+  'GIT_CONFIG',
+  'GIT_CONFIG_GLOBAL',
+  'GIT_CONFIG_SYSTEM',
+  'GIT_CONFIG_NOSYSTEM',
+  'GIT_CONFIG_PARAMETERS',
+  'GIT_CONFIG_COUNT',
+]);
+const RELEASE_POLICY_HINT = 'Commit all changes, merge to "main", and push to "origin/main" before releasing.';
 const IN_PROGRESS_STATES = new Set(['IN_PROGRESS', 'UPLOAD_IN_PROGRESS']);
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
 const DEFAULT_API_TIMEOUT_MS = 30_000;
@@ -407,14 +425,137 @@ function itemPath(publisherId, itemId) {
   return `publishers/${encodeURIComponent(publisherId)}/items/${encodeURIComponent(itemId)}`;
 }
 
-export async function preflight(command, { env = process.env } = {}) {
-  const config = await resolveConfig(command, { env });
+function sanitizedGitEnv() {
+  const env = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (
+      GIT_OVERRIDE_ENV_VARS.has(key)
+      || key.startsWith('GIT_CONFIG_KEY_')
+      || key.startsWith('GIT_CONFIG_VALUE_')
+    ) {
+      continue;
+    }
+    env[key] = value;
+  }
+  return env;
+}
+
+function defaultRunGit(args, rootDir) {
+  return execFileSync('git', args, {
+    cwd: rootDir,
+    env: sanitizedGitEnv(),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+}
+
+export function verifyGitReleaseState({ rootDir = root, runGit } = {}) {
+  if (runGit !== undefined && typeof runGit !== 'function') {
+    throw new TypeError('verifyGitReleaseState: runGit must be a function when provided');
+  }
+  const execGit = runGit
+    ? args => runGit(args, rootDir)
+    : args => defaultRunGit(args, rootDir);
+
+  let insideWorkTree;
+  try {
+    insideWorkTree = String(execGit(['rev-parse', '--is-inside-work-tree']) ?? '').trim();
+  } catch {
+    throw new Error(`Git release guard failed: directory is not inside a Git work tree (or git is unavailable). ${RELEASE_POLICY_HINT}`);
+  }
+  if (insideWorkTree !== 'true') {
+    throw new Error(`Git release guard failed: directory is not inside a Git work tree. ${RELEASE_POLICY_HINT}`);
+  }
+
+  let statusOutput;
+  try {
+    statusOutput = String(execGit(['status', '--porcelain', '--untracked-files=all']) ?? '');
+  } catch {
+    throw new Error(`Git release guard failed: unable to inspect Git working tree status. ${RELEASE_POLICY_HINT}`);
+  }
+  if (statusOutput.trim().length > 0) {
+    const dirtyLines = statusOutput
+      .split(/\r?\n/)
+      .map(line => stripAllControlChars(line).trimEnd())
+      .filter(line => line.trim().length > 0);
+    const preview = dirtyLines.slice(0, 5).map(line => line.trim()).join(', ');
+    const more = dirtyLines.length > 5 ? ` (+${dirtyLines.length - 5} more)` : '';
+    throw new Error(`Git release guard failed: working tree has uncommitted or untracked changes (${preview}${more}). ${RELEASE_POLICY_HINT}`);
+  }
+
+  let branch;
+  try {
+    branch = String(execGit(['symbolic-ref', '--short', 'HEAD']) ?? '').trim();
+  } catch {
+    throw new Error(`Git release guard failed: detached HEAD is not releasable; checkout "main" first. ${RELEASE_POLICY_HINT}`);
+  }
+  if (branch !== 'main') {
+    throw new Error(`Git release guard failed: current branch is "${stripAllControlChars(branch)}", expected "main". ${RELEASE_POLICY_HINT}`);
+  }
+
+  let headSha;
+  try {
+    headSha = String(execGit(['rev-parse', '--verify', '--quiet', 'HEAD']) ?? '').trim();
+  } catch {
+    throw new Error(`Git release guard failed: unable to resolve HEAD commit on "main". ${RELEASE_POLICY_HINT}`);
+  }
+  if (!GIT_SHA_RE.test(headSha)) {
+    throw new Error(`Git release guard failed: invalid HEAD commit SHA. ${RELEASE_POLICY_HINT}`);
+  }
+
+  let originMainSha;
+  try {
+    originMainSha = String(execGit(['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main']) ?? '').trim();
+  } catch {
+    throw new Error(`Git release guard failed: remote tracking ref "refs/remotes/origin/main" does not exist (fetch or push "main" to "origin" first). ${RELEASE_POLICY_HINT}`);
+  }
+  if (!GIT_SHA_RE.test(originMainSha)) {
+    throw new Error(`Git release guard failed: invalid "refs/remotes/origin/main" commit SHA. ${RELEASE_POLICY_HINT}`);
+  }
+
+  try {
+    execGit(['merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main']);
+  } catch {
+    throw new Error(`Git release guard failed: HEAD (${headSha.slice(0, 12)}) is not merged into / pushed to "origin/main" (${originMainSha.slice(0, 12)}). ${RELEASE_POLICY_HINT}`);
+  }
+
+  return { branch: 'main', headSha, originMainSha };
+}
+
+export async function preflight(command, { env = process.env, rootDir = root, runGit } = {}) {
+  scopeForCommand(command);
+  const needsGitGuard = command === 'upload' || command === 'publish';
+  let git = null;
+  let gitError = null;
+  if (needsGitGuard) {
+    try {
+      git = verifyGitReleaseState({ rootDir, runGit });
+    } catch (error) {
+      gitError = error;
+    }
+  }
+
+  let config = null;
+  let configError = null;
+  try {
+    config = await resolveConfig(command, { env });
+  } catch (error) {
+    configError = error;
+  }
+
+  if (gitError && configError) {
+    throw new Error(`${gitError.message}\n\n${configError.message}`);
+  }
+  if (gitError) throw gitError;
+  if (configError) throw configError;
+
   return {
     command: config.command,
     publisherId: config.publisherId,
     itemId: config.itemId,
     scope: config.scope,
     authMode: config.auth.mode,
+    ...(git ? { git } : {}),
   };
 }
 
@@ -506,12 +647,14 @@ async function sleep(ms) {
 export async function uploadPackage({
   env = process.env,
   rootDir = root,
+  runGit,
   apiBase,
   tokenUrl,
   fetchImpl = fetch,
   pollIntervalMs = 2000,
   maxPolls = 30,
 } = {}) {
+  const git = verifyGitReleaseState({ rootDir, runGit });
   const config = await resolveConfig('upload', { env });
   const pkg = await verifyPackageZip(rootDir);
   const accessToken = await acquireAccessToken(config, { tokenUrl, fetchImpl });
@@ -575,10 +718,19 @@ export async function uploadPackage({
     uploadState,
     crxVersion,
     polls,
+    git,
   };
 }
 
-export async function publishItem({ env = process.env, apiBase, tokenUrl, fetchImpl = fetch } = {}) {
+export async function publishItem({
+  env = process.env,
+  rootDir = root,
+  runGit,
+  apiBase,
+  tokenUrl,
+  fetchImpl = fetch,
+} = {}) {
+  const git = verifyGitReleaseState({ rootDir, runGit });
   const config = await resolveConfig('publish', { env });
   const accessToken = await acquireAccessToken(config, { tokenUrl, fetchImpl });
   const secrets = collectConfigSecrets(config, [accessToken]);
@@ -600,6 +752,7 @@ export async function publishItem({ env = process.env, apiBase, tokenUrl, fetchI
     authMode: config.auth.mode,
     state: result.state ?? 'UNKNOWN',
     result,
+    git,
   };
 }
 
@@ -652,7 +805,8 @@ async function runCli(argv = process.argv.slice(2)) {
   const [subcommand, target] = argv;
   if (subcommand === 'preflight') {
     const info = await preflight(target);
-    console.log(`Chrome Web Store preflight OK (${info.command}): publisher=${info.publisherId}, item=${info.itemId}, auth=${info.authMode}`);
+    const gitPart = info.git ? `, git=${info.git.branch}@${info.git.headSha.slice(0, 12)}` : '';
+    console.log(`Chrome Web Store preflight OK (${info.command}): publisher=${info.publisherId}, item=${info.itemId}, auth=${info.authMode}${gitPart}`);
     return;
   }
   if (subcommand === 'status') {

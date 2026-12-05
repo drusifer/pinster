@@ -142,3 +142,51 @@ Staged hook correctly rejected fabricated credential; real index untouched
 ---
 [<small>2026-12-05 00:06:20</small>] [**Switch**]->[**Bob**] *handoff*:
  security gate (store-api): No blocking findings. Verified SEC-001 fixed (redirect:'error' on all 3 fetchImpl calls, exact canonical Google token URLs with empty port/search/hash) plus all 3 hardening items & tests (104/104 PASS). Independent security-scan (0 leaks, 0 vulns) and verify-hook PASS. See agents/switch/store-api-audit.md. Why: release pipeline credentials and artifact integrity controls are now fail-closed.
+
+---
+[<small>2026-12-05 00:50:15</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | /var/home/drusifer/Projects/pinster/build/build.out
+12:50AM INF no leaks found
+task: [security-scan] task security-scan-npm
+task: [security-scan-npm] npm audit --audit-level=low
+found 0 vulnerabilities
+
+---
+[<small>2026-12-05 00:50:53</small>] [**Tank**]->[**Trin,Switch**] *devops sdlc*:
+ Added fail-closed Git release guard (verifyGitReleaseState in tools/store-api.mjs) enforcing clean work tree on main merged/pushed to origin/main for store-upload/store-publish (no env bypass; status stays read-only). Added mock + real temp-repo tests (106/106 PASS; lint/security-scan PASS) and codified policy in PROJECT.md, SDLC.md, SUBMISSION.md, README.md, Taskfile.yml. Handing off to @Trin *qa verify and @Switch *sec audit. Why: enforce standing merge-before-release rule.
+
+---
+[<small>2026-12-05 00:52:49</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make store-check | /var/home/drusifer/Projects/pinster/build/build.out
+Publisher registration/authentication, privacy URL/certifications, actual upload/review/publication are separate dashboard steps; not claimed here.
+
+---
+[<small>2026-12-05 00:55:44</small>] [**Trin**]->[**Switch**] *qa verify*:
+ QA PASS (iter 4, automated scope) on Git release guard & merge-before-release policy (agents/trin/store-api-qa.md). Gates PASS: lint, test 106/106, store-check; dirty-tree upload/publish fail closed, status OK; SHA-256/staged/diverged probed; cc5934c9/641a1047 untouched. 1 LOW advisory: git status --porcelain honors status.showUntrackedFiles=no (config or GIT_CONFIG_COUNT); recommend --untracked-files=normal. Handing off to @Switch *sec audit. Why: automated QA passed.
+
+---
+[<small>2026-12-05 00:56:49</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /var/home/drusifer/Projects/pinster/build/build.out
+ℹ tests 106
+ℹ suites 0
+ℹ pass 106
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 872.972899
+
+---
+[<small>2026-12-05 00:57:03</small>] [**Tank**]->[**Switch**] *devops fix*:
+ Hardened verifyGitReleaseState per Trin's QA note: passed --untracked-files=all to git status --porcelain, stripped GIT_CONFIG*/GIT_CONFIG_KEY_*/GIT_CONFIG_VALUE_* in sanitizedGitEnv(), and added real-git regression assertions for status.showUntrackedFiles=no (repo config + env). bobp make lint and test PASS (106/106). Handing off to @Switch *sec audit. Why: prevent untracked-file bypass of merge-before-release guard.
+
+---
+[<small>2026-12-05 00:57:52</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make verify-hook | /var/home/drusifer/Projects/pinster/build/build.out
+task: [verify-hook] node tools/security.mjs probe-hook
+true
+Staged hook correctly rejected fabricated credential; real index untouched
+
+---
+[<small>2026-12-05 01:00:55</small>] [**Switch**]->[**Bob**] *handoff*:
+ security gate (store-api): No blocking findings. Audited verifyGitReleaseState (+ --untracked-files=all & GIT_CONFIG_* stripping), tests, Taskfile.yml, and policy docs: no shell/argv injection, no release bypass, zero leaked secrets, extension/lockfiles/Makefile/ZIP untouched. security-scan (0 leaks, 0 vulns) & verify-hook PASS; 2 non-blocking Info notes in agents/switch/store-api-audit.md. Why: release guard is fail-closed and ready for commit/sign-off.

@@ -43,8 +43,9 @@ Once the item ID and publisher ID exist, `tools/store-api.mjs` supports authenti
   1. `CWS_ACCESS_TOKEN` (pre-minted Bearer token)
   2. `CWS_SERVICE_ACCOUNT_FILE` (path to JSON — store outside this repository with `0600` permissions) **or** `CWS_SERVICE_ACCOUNT_JSON` (inline JSON) — signs RS256 JWT with readonly scope for status and write scope for upload/publish
   3. `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, and `CWS_REFRESH_TOKEN` (OAuth 2.0 refresh token)
+- **Git release prerequisite (fail-closed, no env-var bypass):** Never release anything that hasn't been merged first. `store-upload` and `store-publish` require a clean Git working tree (`build/` and `dist/` remain gitignored), checked out on `main` (not detached `HEAD` or a feature branch), with `HEAD` merged into and pushed to `origin/main`. Read-only `store-status` has no Git release-state restriction.
 - **Targets:**
   - `bobp make store-status` — preflight env vars, then `GET :fetchStatus` (read-only).
-  - `bobp make store-upload` — fail-fast `puppeteer` + `CWS_*` preflight, then sequential `lint` → `test` → `test-browser` → `security-scan` → `package` → `store-check`, then SHA256-verified ZIP `:upload` and bounded status polling until `SUCCEEDED`.
-  - `bobp make store-publish` — fail-fast preflight, then `store-upload`, then `:publish` submission (reports exact returned state such as `PENDING_REVIEW` without assuming publication before Chrome approves).
+  - `bobp make store-upload` — fail-fast `puppeteer`, clean merged `main` (`origin/main`), and `CWS_*` preflight, then sequential `lint` → `test` → `test-browser` → `security-scan` → `package` → `store-check`, then SHA256-verified ZIP `:upload` and bounded status polling until `SUCCEEDED`.
+  - `bobp make store-publish` — fail-fast `puppeteer`, clean merged `main` (`origin/main`), and `CWS_*` preflight, then `store-upload`, then `:publish` submission (reports exact returned state such as `PENDING_REVIEW` without assuming publication before Chrome approves).
 - **Dashboard-only scope caveat:** Initial item creation, store listing copy, privacy declarations, `alarms` permission justification, distribution settings, and live `PRIVACY.md` URL verification still happen once in the Chrome Web Store Developer Dashboard; API targets only check status, upload the verified ZIP draft, and submit for review.

@@ -112,7 +112,7 @@ tasks:
       - sh: test -d node_modules/puppeteer
         msg: Run bobp make install first
       - sh: node tools/store-api.mjs preflight upload
-        msg: Chrome Web Store preflight failed (set CWS_PUBLISHER_ID, CWS_ITEM_ID, and auth env vars; run node tools/store-api.mjs preflight upload for details)
+        msg: Chrome Web Store preflight failed (requires clean main merged/pushed to origin/main plus CWS_PUBLISHER_ID, CWS_ITEM_ID, and auth env vars; run node tools/store-api.mjs preflight upload for details)
     cmds:
       - task lint
       - task test
@@ -127,7 +127,7 @@ tasks:
       - sh: test -d node_modules/puppeteer
         msg: Run bobp make install first
       - sh: node tools/store-api.mjs preflight publish
-        msg: Chrome Web Store preflight failed (set CWS_PUBLISHER_ID, CWS_ITEM_ID, and auth env vars; run node tools/store-api.mjs preflight publish for details)
+        msg: Chrome Web Store preflight failed (requires clean main merged/pushed to origin/main plus CWS_PUBLISHER_ID, CWS_ITEM_ID, and auth env vars; run node tools/store-api.mjs preflight publish for details)
     cmds:
       - task store-upload
       - node tools/store-api.mjs publish

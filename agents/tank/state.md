@@ -10,23 +10,22 @@ Pinster `0.1.2` release artifacts remain byte-identical and untouched:
 
 ## Current Task
 
-Status: Closed `SEC-001` (High) and all 3 Low/Info hardening notes from `agents/switch/store-api-audit.md` with red→green regression tests (**ready for `@Trin *qa verify` and `@Switch *sec audit SEC-001`**) on 2026-12-05.
+Status: Implemented and codified the owner's standing merge-before-release rule ("never release anything that hasn't been merged first") on 2026-12-05 (**ready for `@Trin *qa verify` and `@Switch *sec audit`**).
 
-- **`SEC-001` (High) fixes in `tools/store-api.mjs`:**
-  - Passed `redirect: 'error'` on all 3 `fetchImpl` calls (`acquireAccessToken` service-account POST, `acquireAccessToken` OAuth refresh POST, and `apiRequest` placed after `...init` so callers cannot override it).
-  - Tightened `validateGoogleTokenUrl` with `ALLOWED_GOOGLE_TOKEN_PATHS` (`https://oauth2.googleapis.com/token` and `https://accounts.google.com/o/oauth2/token` only), rejecting custom ports, query strings, fragments, embedded credentials, and non-canonical paths.
-- **Low/Info hardening fixes:**
-  - Rejected ASCII control chars (`[\u0000-\u0020\u007f\s]`) in `CWS_ACCESS_TOKEN` at preflight.
-  - Stripped C0/C1/ESC control characters (`[\u0000-\u001f\u007f-\u009f]`) from `parseErrorSnippet`, printed status/publish/upload summaries, and `redactSecrets` (preserving LF for multi-line preflight help); added `encodeURIComponent(secret)` variants to `redactSecrets`; wrapped `await response.text()` in `apiRequest` inside redacted `try/catch`.
-  - Added `lstat().isFile()` regular-file / no-symlink guard in `verifyPackageZip` for `manifest.json`, ZIP, and `.sha256` sidecar; added outside-repo `0600` operational hygiene note for `CWS_SERVICE_ACCOUNT_FILE` in `docs/webstore/SUBMISSION.md`.
-- **Tests (`test/bootstrap/store-api.test.mjs`) & Docs:**
-  - Added 3 new test suites (red→green verified) covering `307`/`302` redirect blocking across token & API endpoints (with secondary redirect target proving 0 hits), non-canonical `token_uri` rejection, control-char token rejection, terminal escape stripping, URL-encoded secret & body-read error redaction, and `verifyPackageZip` symlink rejection.
-  - Updated `docs/SDLC.md` `Last verified` to `104/104 Node tests`.
+- **Mechanical Git release guard (`tools/store-api.mjs`):**
+  - Added and exported `verifyGitReleaseState({ rootDir = root, runGit } = {})` using safe argv `execFileSync('git', args, ...)` with stripped `GIT_DIR`/`GIT_WORK_TREE`/`GIT_CONFIG*`/`GIT_CONFIG_KEY_*`/`GIT_CONFIG_VALUE_*` override env vars and zero env-var bypasses.
+  - Fails closed unless: (a) inside a Git work tree (`rev-parse --is-inside-work-tree === 'true'`), (b) clean working tree (`status --porcelain --untracked-files=all` empty, immune to `status.showUntrackedFiles=no`; gitignored `build/`/`dist/` remain clean), (c) checked out on `main` (`symbolic-ref --short HEAD === 'main'`, rejecting detached HEAD and feature/release branches), (d) `refs/remotes/origin/main` exists (`rev-parse --verify --quiet`) and `HEAD` is an ancestor of `refs/remotes/origin/main` (`merge-base --is-ancestor`, supporting both 40-char SHA1 and 64-char SHA256 objects).
+  - Enforced on `upload` and `publish` (NOT read-only `status`) in `preflight`, `uploadPackage`, and `publishItem`; `preflight` checks both Git release state and `CWS_*` env/credential config cleanly.
+- **Tests (`test/bootstrap/store-api.test.mjs`):**
+  - Updated existing loopback `preflight('upload'|'publish')`, `uploadPackage`, and `publishItem` tests to inject mock `runGit`.
+  - Added unit tests covering all pass/fail states (SHA1/SHA256 clean `main`, modified/untracked dirty tree, feature branch, detached `HEAD`, unpushed commit, missing `origin/main`, non-work-tree, zero network calls on block, no env-var bypass, combined preflight reporting, and read-only `status` exemption) plus an end-to-end real temporary Git repo test (`git init` + local bare `origin`, cleaned up in `finally`, verifying real `git` CLI behavior, `GIT_DIR` override resistance, and `status.showUntrackedFiles=no` resistance via both repo config and `GIT_CONFIG_*` env vars).
+- **Policy & documentation:**
+  - Updated `agents/PROJECT.md` (`## Working rules`), `docs/SDLC.md` (§3, §6, §8, and `Last verified`), `docs/webstore/SUBMISSION.md`, `README.md`, and `Taskfile.yml` `store-upload`/`store-publish` precondition messages.
 - **Verification via `bobp make`:**
-  - `lint` PASS, `test` PASS (104/104; 90 existing + 14 `store-api.test.mjs`), `security-scan` PASS (gitleaks 0 leaks across ~114.53 KB + history / npm audit 0 vulnerabilities), `verify-hook` PASS, `store-check` PASS.
+  - `bobp make lint` PASS, `bobp make test` PASS (106/106; 90 existing + 16 `store-api.test.mjs`), `bobp make security-scan` PASS (gitleaks 0 leaks / npm audit 0 vulnerabilities).
   - `extension/` (`cc5934c9...`), `dist/pinster-0.1.2.zip` (`641a1047...`), `package.json`, `package-lock.json`, and `Makefile` completely untouched.
 
 ## Next Steps
 
-1. Hand off to `@Trin *qa verify` and `@Switch *sec audit SEC-001` for re-verification and final sign-off.
+1. Hand off to `@Trin *qa verify` and `@Switch *sec audit` for verification of the fail-closed Git release guard before Root commits and pushes to `origin/main`.
 2. Owner/conductor retains control of commits/pushes, Developer Dashboard one-time listing/privacy/`alarms` fields, native Chrome Stable manual validation (`docs/MANUAL_VALIDATION.md`), and live `CWS_*` credentials.

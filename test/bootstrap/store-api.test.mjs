@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, createVerify, generateKeyPairSync, randomBytes } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { root } from '../../tools/build.mjs';
@@ -18,6 +18,7 @@ import {
   publishItem,
   redactSecrets,
   uploadPackage,
+  verifyGitReleaseState,
   verifyPackageZip,
 } from '../../tools/store-api.mjs';
 
@@ -38,6 +39,49 @@ const { privateKey: TEST_EC_PRIVATE_KEY } = generateKeyPairSync('ec', {
 
 function synthValue(prefix) {
   return `${prefix}-${randomBytes(8).toString('hex')}`;
+}
+
+const MOCK_HEAD_SHA = 'a'.repeat(40);
+const MOCK_ORIGIN_SHA = 'a'.repeat(40);
+
+function makeMockGit({
+  insideWorkTree = 'true',
+  status = '',
+  branch = 'main',
+  detached = false,
+  headSha = MOCK_HEAD_SHA,
+  originMainSha = MOCK_ORIGIN_SHA,
+  missingOriginMain = false,
+  isAncestor = true,
+} = {}) {
+  return args => {
+    const cmd = args.join(' ');
+    if (cmd === 'rev-parse --is-inside-work-tree') {
+      if (insideWorkTree instanceof Error) throw insideWorkTree;
+      return `${insideWorkTree}\n`;
+    }
+    if (cmd === 'status --porcelain --untracked-files=all') {
+      if (status instanceof Error) throw status;
+      return status;
+    }
+    if (cmd === 'symbolic-ref --short HEAD') {
+      if (detached) throw new Error('fatal: ref HEAD is not a symbolic ref');
+      return `${branch}\n`;
+    }
+    if (cmd === 'rev-parse --verify --quiet HEAD') {
+      if (!headSha) throw new Error('fatal: Needed a single revision');
+      return `${headSha}\n`;
+    }
+    if (cmd === 'rev-parse --verify --quiet refs/remotes/origin/main') {
+      if (missingOriginMain) throw new Error('fatal: Needed a single revision');
+      return `${originMainSha}\n`;
+    }
+    if (cmd === 'merge-base --is-ancestor HEAD refs/remotes/origin/main') {
+      if (!isAncestor) throw new Error('exit status 1');
+      return '';
+    }
+    throw new Error(`Unexpected git command in mock: git ${cmd}`);
+  };
 }
 
 function makeServiceAccount(overrides = {}) {
@@ -113,6 +157,7 @@ test('preflight fails closed on missing IDs, invalid item ID, missing/partial au
         CWS_ITEM_ID: VALID_ITEM_ID,
         CWS_CLIENT_ID: synthValue('cid'),
       },
+      runGit: makeMockGit(),
     }),
     error => /Incomplete OAuth 2\.0 refresh credentials/.test(error.message)
       && error.message.includes('CWS_CLIENT_SECRET')
@@ -128,6 +173,7 @@ test('preflight fails closed on missing IDs, invalid item ID, missing/partial au
         CWS_SERVICE_ACCOUNT_FILE: '/tmp/nonexistent-sa.json',
         CWS_SERVICE_ACCOUNT_JSON: JSON.stringify(makeServiceAccount()),
       },
+      runGit: makeMockGit(),
     }),
     /Set only one of CWS_SERVICE_ACCOUNT_FILE or CWS_SERVICE_ACCOUNT_JSON/
   );
@@ -184,6 +230,7 @@ test('preflight fails closed on missing IDs, invalid item ID, missing/partial au
         CWS_ITEM_ID: VALID_ITEM_ID,
         CWS_SERVICE_ACCOUNT_JSON: JSON.stringify(makeServiceAccount({ private_key: TEST_EC_PRIVATE_KEY })),
       },
+      runGit: makeMockGit(),
     }),
     /RSA private key/
   );
@@ -216,9 +263,11 @@ test('preflight accepts all three auth modes in precedence order without exposin
         CWS_ITEM_ID: VALID_ITEM_ID,
         CWS_SERVICE_ACCOUNT_FILE: saFile,
       },
+      runGit: makeMockGit(),
     });
     assert.equal(mode2File.authMode, 'service_account');
     assert.equal(mode2File.scope, SCOPE_WRITE);
+    assert.deepEqual(mode2File.git, { branch: 'main', headSha: MOCK_HEAD_SHA, originMainSha: MOCK_ORIGIN_SHA });
 
     const mode2Inline = await preflight('publish', {
       env: {
@@ -226,9 +275,11 @@ test('preflight accepts all three auth modes in precedence order without exposin
         CWS_ITEM_ID: VALID_ITEM_ID,
         CWS_SERVICE_ACCOUNT_JSON: JSON.stringify(makeServiceAccount()),
       },
+      runGit: makeMockGit(),
     });
     assert.equal(mode2Inline.authMode, 'service_account');
     assert.equal(mode2Inline.scope, SCOPE_WRITE);
+    assert.deepEqual(mode2Inline.git, { branch: 'main', headSha: MOCK_HEAD_SHA, originMainSha: MOCK_ORIGIN_SHA });
 
     const mode3 = await preflight('status', {
       env: {
@@ -264,6 +315,7 @@ test('preflight accepts all three auth modes in precedence order without exposin
         CWS_CLIENT_SECRET: synthValue('csec'),
         CWS_REFRESH_TOKEN: synthValue('rtok'),
       },
+      runGit: makeMockGit(),
     });
     assert.equal(allThree.authMode, 'access_token');
 
@@ -276,6 +328,7 @@ test('preflight accepts all three auth modes in precedence order without exposin
         CWS_CLIENT_SECRET: synthValue('csec'),
         CWS_REFRESH_TOKEN: synthValue('rtok'),
       },
+      runGit: makeMockGit(),
     });
     assert.equal(saOverOauth.authMode, 'service_account');
   } finally {
@@ -350,7 +403,7 @@ test('service account RS256 JWT signs with verifiable signature and uses readonl
     assert.match(formatStatusSummary(statusRes), /published=PUBLISHED\(v0\.1\.1\)/);
     assert.match(formatStatusSummary(statusRes), /submitted=PENDING_REVIEW\(v0\.1\.2\)/);
 
-    const publishRes = await publishItem({ env, apiBase: server.baseUrl, tokenUrl: `${server.baseUrl}/token` });
+    const publishRes = await publishItem({ env, apiBase: server.baseUrl, tokenUrl: `${server.baseUrl}/token`, runGit: makeMockGit() });
     assert.equal(publishRes.state, 'PENDING_REVIEW');
     assert.match(formatPublishSummary(publishRes), /PENDING_REVIEW.*not yet published/i);
 
@@ -456,6 +509,7 @@ test('uploadPackage verifies ZIP SHA256, uploads exact bytes, and polls IN_PROGR
     const res = await uploadPackage({
       env,
       rootDir: pkg.dir,
+      runGit: makeMockGit(),
       apiBase: server.baseUrl,
       pollIntervalMs: 1,
       maxPolls: 5,
@@ -504,21 +558,21 @@ test('uploadPackage fails on corrupt .sha256 sidecar, FAILED upload state, and p
     // Immediate FAILED response
     mode = 'failed';
     await assert.rejects(
-      () => uploadPackage({ env, rootDir: pkg.dir, apiBase: server.baseUrl, pollIntervalMs: 1, maxPolls: 2 }),
+      () => uploadPackage({ env, rootDir: pkg.dir, runGit: makeMockGit(), apiBase: server.baseUrl, pollIntervalMs: 1, maxPolls: 2 }),
       /upload did not succeed.*FAILED/
     );
 
     // Async FAILED response during polling
     mode = 'async-failed';
     await assert.rejects(
-      () => uploadPackage({ env, rootDir: pkg.dir, apiBase: server.baseUrl, pollIntervalMs: 1, maxPolls: 2 }),
+      () => uploadPackage({ env, rootDir: pkg.dir, runGit: makeMockGit(), apiBase: server.baseUrl, pollIntervalMs: 1, maxPolls: 2 }),
       /failed during async processing.*FAILED/
     );
 
     // Polling timeout
     mode = 'timeout';
     await assert.rejects(
-      () => uploadPackage({ env, rootDir: pkg.dir, apiBase: server.baseUrl, pollIntervalMs: 1, maxPolls: 2 }),
+      () => uploadPackage({ env, rootDir: pkg.dir, runGit: makeMockGit(), apiBase: server.baseUrl, pollIntervalMs: 1, maxPolls: 2 }),
       /timed out after 2 status polls/
     );
 
@@ -557,6 +611,7 @@ test('error redaction strips access tokens, refresh tokens, client secrets, and 
           CWS_ITEM_ID: VALID_ITEM_ID,
           CWS_ACCESS_TOKEN: accessToken,
         },
+        runGit: makeMockGit(),
         apiBase: server.baseUrl,
       }),
       error => {
@@ -750,11 +805,11 @@ test('SEC-001: HTTP 307/302 redirects on token and API endpoints fail closed wit
         /Chrome Web Store API request failed/
       );
       await assert.rejects(
-        () => uploadPackage({ env: bearerEnv, rootDir: pkg.dir, apiBase: redirector.baseUrl }),
+        () => uploadPackage({ env: bearerEnv, rootDir: pkg.dir, runGit: makeMockGit(), apiBase: redirector.baseUrl }),
         /Chrome Web Store API request failed/
       );
       await assert.rejects(
-        () => publishItem({ env: bearerEnv, apiBase: redirector.baseUrl }),
+        () => publishItem({ env: bearerEnv, runGit: makeMockGit(), apiBase: redirector.baseUrl }),
         /Chrome Web Store API request failed/
       );
     }
@@ -785,6 +840,7 @@ test('SEC-001: preflight rejects non-canonical Google token_uri paths, ports, qu
           CWS_ITEM_ID: VALID_ITEM_ID,
           CWS_SERVICE_ACCOUNT_JSON: JSON.stringify(makeServiceAccount({ token_uri: tokenUri })),
         },
+        runGit: makeMockGit(),
       }),
       error => /token_uri/.test(error.message),
       `Expected preflight to reject non-canonical token_uri: ${tokenUri}`
@@ -887,6 +943,7 @@ test('Taskfile.yml enforces store preconditions and exact store-upload / store-p
   const uploadBlock = extractTaskBlock('store-upload');
   assert(uploadBlock.includes('test -d node_modules/puppeteer'));
   assert(uploadBlock.includes('node tools/store-api.mjs preflight upload'));
+  assert(uploadBlock.includes('origin/main'), 'store-upload precondition message must document clean main / origin/main requirement');
   assert.deepEqual(extractCmds(uploadBlock), [
     'task lint',
     'task test',
@@ -900,8 +957,316 @@ test('Taskfile.yml enforces store preconditions and exact store-upload / store-p
   const publishBlock = extractTaskBlock('store-publish');
   assert(publishBlock.includes('test -d node_modules/puppeteer'));
   assert(publishBlock.includes('node tools/store-api.mjs preflight publish'));
+  assert(publishBlock.includes('origin/main'), 'store-publish precondition message must document clean main / origin/main requirement');
   assert.deepEqual(extractCmds(publishBlock), [
     'task store-upload',
     'node tools/store-api.mjs publish',
   ]);
+});
+
+test('verifyGitReleaseState enforces clean merged main and blocks release operations while keeping status read-only', async () => {
+  // 1. Clean main merged into origin/main passes for both 40-char SHA1 and 64-char SHA256 objects.
+  const sha1 = '1'.repeat(40);
+  assert.deepEqual(
+    verifyGitReleaseState({ runGit: makeMockGit({ headSha: sha1, originMainSha: sha1 }) }),
+    { branch: 'main', headSha: sha1, originMainSha: sha1 }
+  );
+  const sha256 = '2'.repeat(64);
+  assert.deepEqual(
+    verifyGitReleaseState({ runGit: makeMockGit({ headSha: sha256, originMainSha: sha256 }) }),
+    { branch: 'main', headSha: sha256, originMainSha: sha256 }
+  );
+
+  // 2. Dirty working tree: modified tracked file AND untracked file fail closed.
+  assert.throws(
+    () => verifyGitReleaseState({ runGit: makeMockGit({ status: ' M README.md\n' }) }),
+    /uncommitted or untracked changes.*README\.md/
+  );
+  assert.throws(
+    () => verifyGitReleaseState({ runGit: makeMockGit({ status: '?? scratch-untracked.txt\n' }) }),
+    /uncommitted or untracked changes.*scratch-untracked\.txt/
+  );
+
+  // 3. Feature branch (not main) fails closed.
+  assert.throws(
+    () => verifyGitReleaseState({ runGit: makeMockGit({ branch: 'feat/unmerged-work' }) }),
+    /current branch is "feat\/unmerged-work", expected "main"/
+  );
+
+  // 4. Detached HEAD fails closed.
+  assert.throws(
+    () => verifyGitReleaseState({ runGit: makeMockGit({ detached: true }) }),
+    /detached HEAD/
+  );
+
+  // 5. Unpushed commit ahead of origin/main fails closed.
+  assert.throws(
+    () => verifyGitReleaseState({ runGit: makeMockGit({ isAncestor: false }) }),
+    /not merged into \/ pushed to "origin\/main"/
+  );
+
+  // 6. Missing refs/remotes/origin/main fails closed.
+  assert.throws(
+    () => verifyGitReleaseState({ runGit: makeMockGit({ missingOriginMain: true }) }),
+    /refs\/remotes\/origin\/main.*does not exist/
+  );
+
+  // 7. Not inside a Git work tree fails closed (both error exit and 'false' output).
+  assert.throws(
+    () => verifyGitReleaseState({ runGit: makeMockGit({ insideWorkTree: new Error('fatal: not a git repository') }) }),
+    /not inside a Git work tree/
+  );
+  assert.throws(
+    () => verifyGitReleaseState({ runGit: makeMockGit({ insideWorkTree: 'false' }) }),
+    /not inside a Git work tree/
+  );
+
+  // 8. Non-function runGit rejected defensively.
+  assert.throws(
+    () => verifyGitReleaseState({ runGit: 'bypass' }),
+    /runGit must be a function/
+  );
+
+  // 9. Enforcement in preflight('upload'|'publish'), uploadPackage, and publishItem — zero network calls, no env-var bypass.
+  const validEnvWithAttemptedBypass = {
+    CWS_PUBLISHER_ID: VALID_PUBLISHER_ID,
+    CWS_ITEM_ID: VALID_ITEM_ID,
+    CWS_ACCESS_TOKEN: synthValue('git-guard-tok'),
+    CWS_SKIP_GIT_CHECK: '1',
+    CWS_SKIP_GIT_GUARD: '1',
+    SKIP_GIT_CHECK: '1',
+  };
+  const dirtyGit = makeMockGit({ status: ' M tools/store-api.mjs\n' });
+  const unpushedGit = makeMockGit({ isAncestor: false });
+  const failOnFetch = async () => { throw new Error('Should never perform network call when Git release guard fails'); };
+
+  await assert.rejects(
+    () => preflight('upload', { env: validEnvWithAttemptedBypass, runGit: dirtyGit }),
+    /Git release guard failed/
+  );
+  await assert.rejects(
+    () => preflight('publish', { env: validEnvWithAttemptedBypass, runGit: unpushedGit }),
+    /Git release guard failed/
+  );
+  await assert.rejects(
+    () => uploadPackage({ env: validEnvWithAttemptedBypass, runGit: dirtyGit, fetchImpl: failOnFetch }),
+    /Git release guard failed/
+  );
+  await assert.rejects(
+    () => publishItem({ env: validEnvWithAttemptedBypass, runGit: unpushedGit, fetchImpl: failOnFetch }),
+    /Git release guard failed/
+  );
+
+  // 10. preflight('upload') reports BOTH Git release failure AND missing env/credential config cleanly.
+  await assert.rejects(
+    () => preflight('upload', { env: {}, runGit: unpushedGit }),
+    error => /Git release guard failed/.test(error.message)
+      && /Missing CWS_PUBLISHER_ID/.test(error.message)
+      && /Missing CWS_ITEM_ID/.test(error.message)
+  );
+
+  // 11. Read-only status (preflight('status') and fetchStatus()) does NOT enforce Git guard.
+  const explodingGit = () => { throw new Error('Read-only status must not invoke Git release guard'); };
+  const statusPreflight = await preflight('status', { env: validEnvWithAttemptedBypass, runGit: explodingGit });
+  assert.equal(statusPreflight.command, 'status');
+  assert.equal(statusPreflight.git, undefined);
+
+  const statusResult = await fetchStatus({
+    env: validEnvWithAttemptedBypass,
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      async text() { return JSON.stringify({ itemId: VALID_ITEM_ID, lastAsyncUploadState: 'SUCCEEDED' }); },
+    }),
+  });
+  assert.equal(statusResult.status.itemId, VALID_ITEM_ID);
+});
+
+test('verifyGitReleaseState and preflight enforce real git CLI state end-to-end in a temporary repo', async () => {
+  const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'pinster-git-guard-'));
+  const bareOrigin = path.join(tmpRoot, 'origin.git');
+  const workRepo = path.join(tmpRoot, 'work');
+  const cleanRepo = path.join(tmpRoot, 'clean-clone');
+  const nonGitDir = path.join(tmpRoot, 'not-a-repo');
+  const isolatedGitEnv = {
+    PATH: process.env.PATH,
+    HOME: tmpRoot,
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_CONFIG_SYSTEM: '/dev/null',
+  };
+  const gitIn = (cwd, args) => execFileSync('git', args, {
+    cwd,
+    env: isolatedGitEnv,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  try {
+    await mkdir(bareOrigin, { recursive: true });
+    await mkdir(workRepo, { recursive: true });
+    await mkdir(nonGitDir, { recursive: true });
+
+    // Non-Git directory fails closed.
+    assert.throws(
+      () => verifyGitReleaseState({ rootDir: nonGitDir }),
+      /not inside a Git work tree/
+    );
+
+    // Initialize bare origin and working repo on main.
+    gitIn(bareOrigin, ['init', '--bare', '--initial-branch=main']);
+    gitIn(workRepo, ['init', '--initial-branch=main']);
+    gitIn(workRepo, ['config', 'user.name', 'Test Operator']);
+    gitIn(workRepo, ['config', 'user.email', 'test@example.com']);
+    gitIn(workRepo, ['config', 'commit.gpgsign', 'false']);
+    gitIn(workRepo, ['remote', 'add', 'origin', bareOrigin]);
+
+    await writeFile(path.join(workRepo, '.gitignore'), 'build/\ndist/\n');
+    await writeFile(path.join(workRepo, 'README.md'), 'initial\n');
+    gitIn(workRepo, ['add', '.gitignore', 'README.md']);
+    gitIn(workRepo, ['commit', '-m', 'Initial commit']);
+
+    // Before pushing: refs/remotes/origin/main does not exist -> FAIL.
+    assert.throws(
+      () => verifyGitReleaseState({ rootDir: workRepo }),
+      /refs\/remotes\/origin\/main.*does not exist/
+    );
+
+    // Push main to origin/main -> clean pushed main PASSES.
+    gitIn(workRepo, ['push', '-u', 'origin', 'main']);
+    const initialSha = gitIn(workRepo, ['rev-parse', 'HEAD']).trim();
+    const cleanState = verifyGitReleaseState({ rootDir: workRepo });
+    assert.deepEqual(cleanState, {
+      branch: 'main',
+      headSha: initialSha,
+      originMainSha: initialSha,
+    });
+
+    // Gitignored build/ and dist/ artifacts (simulating task package) keep working tree clean -> PASS.
+    await mkdir(path.join(workRepo, 'build'), { recursive: true });
+    await mkdir(path.join(workRepo, 'dist'), { recursive: true });
+    await writeFile(path.join(workRepo, 'build/package.json'), '{}\n');
+    await writeFile(path.join(workRepo, 'dist/pinster-0.1.2.zip'), 'PK');
+    assert.equal(verifyGitReleaseState({ rootDir: workRepo }).headSha, initialSha);
+
+    // Modified tracked file -> FAIL.
+    await writeFile(path.join(workRepo, 'README.md'), 'dirty modification\n');
+    assert.throws(
+      () => verifyGitReleaseState({ rootDir: workRepo }),
+      /uncommitted or untracked changes.*README\.md/
+    );
+    gitIn(workRepo, ['checkout', '--', 'README.md']);
+
+    // Untracked non-ignored file -> FAIL (even if repo config or GIT_CONFIG_* env sets status.showUntrackedFiles=no).
+    const untrackedPath = path.join(workRepo, 'untracked.txt');
+    await writeFile(untrackedPath, 'untracked\n');
+    assert.throws(
+      () => verifyGitReleaseState({ rootDir: workRepo }),
+      /uncommitted or untracked changes.*untracked\.txt/
+    );
+
+    gitIn(workRepo, ['config', 'status.showUntrackedFiles', 'no']);
+    try {
+      assert.throws(
+        () => verifyGitReleaseState({ rootDir: workRepo }),
+        /uncommitted or untracked changes.*untracked\.txt/
+      );
+    } finally {
+      gitIn(workRepo, ['config', '--unset', 'status.showUntrackedFiles']);
+    }
+
+    const savedGitConfigEnv = {
+      GIT_CONFIG_COUNT: process.env.GIT_CONFIG_COUNT,
+      GIT_CONFIG_KEY_0: process.env.GIT_CONFIG_KEY_0,
+      GIT_CONFIG_VALUE_0: process.env.GIT_CONFIG_VALUE_0,
+      GIT_CONFIG_PARAMETERS: process.env.GIT_CONFIG_PARAMETERS,
+    };
+    try {
+      process.env.GIT_CONFIG_COUNT = '1';
+      process.env.GIT_CONFIG_KEY_0 = 'status.showUntrackedFiles';
+      process.env.GIT_CONFIG_VALUE_0 = 'no';
+      process.env.GIT_CONFIG_PARAMETERS = "'status.showUntrackedFiles=no'";
+      assert.throws(
+        () => verifyGitReleaseState({ rootDir: workRepo }),
+        /uncommitted or untracked changes.*untracked\.txt/
+      );
+    } finally {
+      for (const [k, v] of Object.entries(savedGitConfigEnv)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+    await rm(untrackedPath, { force: true });
+
+    // Unpushed commit ahead of origin/main -> FAIL.
+    await writeFile(path.join(workRepo, 'README.md'), 'second commit\n');
+    gitIn(workRepo, ['add', 'README.md']);
+    gitIn(workRepo, ['commit', '-m', 'Unpushed commit']);
+    assert.throws(
+      () => verifyGitReleaseState({ rootDir: workRepo }),
+      /not merged into \/ pushed to "origin\/main"/
+    );
+
+    // Pushing brings origin/main up to date -> PASS.
+    gitIn(workRepo, ['push', 'origin', 'main']);
+    const secondSha = gitIn(workRepo, ['rev-parse', 'HEAD']).trim();
+    assert.deepEqual(verifyGitReleaseState({ rootDir: workRepo }), {
+      branch: 'main',
+      headSha: secondSha,
+      originMainSha: secondSha,
+    });
+
+    // Clone a clean copy to verify GIT_DIR env spoofing cannot bypass a dirty/feature repo.
+    gitIn(tmpRoot, ['clone', bareOrigin, cleanRepo]);
+
+    // Detached HEAD -> FAIL.
+    gitIn(workRepo, ['checkout', '--detach', 'HEAD']);
+    assert.throws(
+      () => verifyGitReleaseState({ rootDir: workRepo }),
+      /detached HEAD/
+    );
+
+    // Feature branch (even when pointing at pushed commit) -> FAIL.
+    gitIn(workRepo, ['checkout', '-b', 'feat/unmerged', 'main']);
+    assert.throws(
+      () => verifyGitReleaseState({ rootDir: workRepo }),
+      /current branch is "feat\/unmerged", expected "main"/
+    );
+
+    // Attempted GIT_DIR / GIT_WORK_TREE override toward clean clone must NOT bypass guard.
+    const prevGitDir = process.env.GIT_DIR;
+    const prevGitWorkTree = process.env.GIT_WORK_TREE;
+    try {
+      process.env.GIT_DIR = path.join(cleanRepo, '.git');
+      process.env.GIT_WORK_TREE = cleanRepo;
+      assert.throws(
+        () => verifyGitReleaseState({ rootDir: workRepo }),
+        /current branch is "feat\/unmerged", expected "main"/
+      );
+    } finally {
+      if (prevGitDir === undefined) delete process.env.GIT_DIR;
+      else process.env.GIT_DIR = prevGitDir;
+      if (prevGitWorkTree === undefined) delete process.env.GIT_WORK_TREE;
+      else process.env.GIT_WORK_TREE = prevGitWorkTree;
+    }
+
+    // End-to-end preflight: read-only status succeeds on dirty feature branch; upload & publish fail closed.
+    await writeFile(path.join(workRepo, 'README.md'), 'feature edit\n');
+    const validEnv = {
+      CWS_PUBLISHER_ID: VALID_PUBLISHER_ID,
+      CWS_ITEM_ID: VALID_ITEM_ID,
+      CWS_ACCESS_TOKEN: synthValue('real-git-tok'),
+    };
+    const statusOk = await preflight('status', { env: validEnv, rootDir: workRepo });
+    assert.equal(statusOk.command, 'status');
+    await assert.rejects(
+      () => preflight('upload', { env: validEnv, rootDir: workRepo }),
+      /Git release guard failed/
+    );
+    await assert.rejects(
+      () => preflight('publish', { env: validEnv, rootDir: workRepo }),
+      /Git release guard failed/
+    );
+  } finally {
+    await rm(tmpRoot, { recursive: true, force: true });
+  }
 });
