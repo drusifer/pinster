@@ -72,19 +72,62 @@ tasks:
       - task security-scan-npm
   store-icons:
     desc: Rasterize original SVG to packaged16/32/48/128 PNG icons and store icon
+    preconditions:
+      - sh: test -d node_modules/puppeteer
+        msg: Run bobp make install first
     cmds: [node tools/store.mjs icons]
   store-screenshots:
     desc: Capture real shipped settings and controlled managed-app content at1280x800
+    preconditions:
+      - sh: test -d node_modules/puppeteer
+        msg: Run bobp make install first
     cmds:
       - task build
       - node tools/store.mjs screenshots
   store-check:
     desc: Verify Web Store icon/screenshots/version/permission/ZIP consistency
+    preconditions:
+      - sh: test -d node_modules/puppeteer
+        msg: Run bobp make install first
     cmds: [node tools/store.mjs check]
   store-prepare:
     desc: Prepare checked Web Store ZIP/assets; never uploads or publishes
+    preconditions:
+      - sh: test -d node_modules/puppeteer
+        msg: Run bobp make install first
     cmds:
       - task store-icons
       - task package
       - task store-screenshots
       - task store-check
+  store-status:
+    desc: Fetch Chrome Web Store item status via API v2 (read-only)
+    preconditions:
+      - sh: node tools/store-api.mjs preflight status
+        msg: Chrome Web Store preflight failed (set CWS_PUBLISHER_ID, CWS_ITEM_ID, and auth env vars; run node tools/store-api.mjs preflight status for details)
+    cmds: [node tools/store-api.mjs status]
+  store-upload:
+    desc: Run full quality/package/store checks, then upload verified ZIP draft via API v2
+    preconditions:
+      - sh: test -d node_modules/puppeteer
+        msg: Run bobp make install first
+      - sh: node tools/store-api.mjs preflight upload
+        msg: Chrome Web Store preflight failed (set CWS_PUBLISHER_ID, CWS_ITEM_ID, and auth env vars; run node tools/store-api.mjs preflight upload for details)
+    cmds:
+      - task lint
+      - task test
+      - task test-browser
+      - task security-scan
+      - task package
+      - task store-check
+      - node tools/store-api.mjs upload
+  store-publish:
+    desc: Run store-upload chain, then submit Chrome Web Store item for review via API v2
+    preconditions:
+      - sh: test -d node_modules/puppeteer
+        msg: Run bobp make install first
+      - sh: node tools/store-api.mjs preflight publish
+        msg: Chrome Web Store preflight failed (set CWS_PUBLISHER_ID, CWS_ITEM_ID, and auth env vars; run node tools/store-api.mjs preflight publish for details)
+    cmds:
+      - task store-upload
+      - node tools/store-api.mjs publish

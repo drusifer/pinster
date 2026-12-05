@@ -1,6 +1,8 @@
 # Trin State
 
 ## Context
+- 2026-12-05 Chrome Web Store API v2 Make/Task targets `*qa verify` iteration 3 (post-`SEC-001` & hardening fixes in `tools/store-api.mjs`, `test/bootstrap/store-api.test.mjs`, `docs/webstore/SUBMISSION.md`, `docs/SDLC.md`): **PASS** (bounded automated QA scope; report `agents/trin/store-api-qa.md`). Independent gates PASS: `lint` PASS, `test` 104/104 PASS (16 bootstrap [2 existing + 14 `store-api.test.mjs`], 3 unit, 85 integration), `store-check` PASS; `extension/` (`cc5934c9...56b0`) and `dist/pinster-0.1.2.zip` (`641a1047...5492`) hashes unchanged. Verified `redirect: 'error'` on all 3 `fetchImpl` calls, exact canonical Google token URLs (`/token`, `/o/oauth2/token`, no port/query/hash), control-char token rejection, terminal-escape + URL-encoded secret + body-read redaction, `assertRegularFile` symlink guard, and 3 new regression tests with zero regressions. Live Google API / native Stable / real Gmail remain NOT RUN.
+- 2026-12-04 Chrome Web Store API v2 Make/Task targets `*qa verify` iteration 2: **PASS** (101/101 tests; D1–D5 + advisories closed). Iteration 1: **FAIL** (D1–D5).
 - 2026-12-04 0.1.2 *qa verify iteration 4 (source cc5934c9...56b0, ZIP 641a1047...5492, 19 entries ZIP==extension/ 0 byte mismatches): **PASS** (bounded automated QA scope; report `agents/trin/0.1.2-qa.md`). Independent gates PASS: `lint` PASS, Node 90/90 (2 bootstrap, 3 unit, 85 integration: 52 recovery, 21 reconcile, 8 links, 2 worker, 1 messages, 1 scripts), CFT158 6 PASS + 1 explicit opt-in SKIP (`TMPDIR=/tmp` needed for Linux 108-byte `SingletonSocket` path limit; 9/9 raced runs 0 stranded; alarm woke closed worker after 60s), `store-check` PASS (`security-scan` owned by Switch).
   - All 3 iteration-3 findings (`unknown` restore reviving, stale `overtakenBy` on `done`, `isUserEntry` not retiring `reload-issued` across restart) + `docs/ARCH.md:132` nit verified CLOSED via code audit, 4 new regression tests, and Probes A/B/C all returning `[]`.
   - New `check()` `unclassified` queued-commit guard (`recovery.js:316-319`) audited: cannot stick across restart (`owners.has`), `NAV_ERROR` (deletes cursor), or after commit drains; bounded by 10-min expiry.
@@ -39,12 +41,11 @@
 - No production/test source edited, commits/remotes/publication. Trin reports/state and ignored QA scratch only; repository still broadly untracked. LESSONS absent. Codex trace-annotate unsupported; no TES.
 
 ## Current Task
-- **Status:** 0.1.2 verification iteration 4 complete, 100%; verdict **PASS** (automated QA scope). Report saved to `agents/trin/0.1.2-qa.md`. No product source, test, `package.json`, commit, push, or upload by Trin.
-- **Assigned to:** Switch (`*sec review 0.1.2`).
+- **Status:** Chrome Web Store API v2 Make/Task targets `*qa verify` iteration 3 complete; verdict **PASS** (automated QA scope, 104/104 tests, `SEC-001` + hardening fixes verified with zero regressions). Report saved to `agents/trin/store-api-qa.md`. No edits to `extension/`, `tools/`, `Taskfile.yml`, `package.json`, or git commits/pushes by Trin.
+- **Assigned to:** Switch (`*sec audit SEC-001`).
 
 ## Next Steps
-1. Switch `*sec review 0.1.2` (single re-issue guard, `alarms` permission, full URLs in session storage, `PRIVACY.md` & Web Store declarations, independent `security-scan`), then Smith UX and Morpheus lead review.
-2. Tank: update `docs/SDLC.md` sections 7 & 9 from `0.1.1` to `0.1.2`.
-3. Operator: native Chrome Stable UI/prompts/idle and real Gmail checks (`docs/MANUAL_VALIDATION.md`) remain NOT RUN / pending.
+1. Switch `*sec audit SEC-001`: confirm closure of `SEC-001` (redirect blocking + exact canonical Google token URLs) and hardening changes.
+2. Operator: live CWS API v2 run with runtime `CWS_*` credentials and native Chrome Stable / Gmail checks (`docs/MANUAL_VALIDATION.md`) remain NOT RUN / pending.
 
-*Last updated: 2026-12-04*
+*Last updated: 2026-12-05*
