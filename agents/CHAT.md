@@ -269,6 +269,6 @@ Staged hook correctly rejected fabricated credential; real index untouched
  security gate (0.1.3): No blocking findings. Audited 0.1.3 (9b0bed05/ZIP 80f057c0): manifest perms/CSP unchanged; messages.js strict sender/SET_PRIMARY_WINDOW/RESTORE allowlist; candidateURL enforces HTTP(S) on url/pendingUrl; L1/STARTUP/B3 safe; options.js textContent-only; privacy docs accurate; lockfiles version-only. security-scan (0 leaks/vulns) & verify-hook PASS. Severity: Info | Verdict: No blocking findings | Owner: Bob. Why: 0.1.3 security gate clear.
 
 ---
-[<small>2026-12-09 20:52:45</small>] [**make**]->[**all**] *build*:
+[<small>2026-12-09 20:54:53</small>] [**make**]->[**all**] *build*:
  Build PASSED | make store-check | /var/home/drusifer/Projects/pinster/build/build.out
 Publisher registration/authentication, privacy URL/certifications, actual upload/review/publication are separate dashboard steps; not claimed here.

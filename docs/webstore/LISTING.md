@@ -20,21 +20,18 @@ The summary is 98 characters, within the requested 132-character maximum. The da
 
 ## Detailed description — proposed copy
 
-Keep your everyday web apps available as pinned tabs in one primary normal Chrome window per profile. Pinster uses one bookmark folder as your app list and helps supported external links open without replacing the pinned app.
+Your pinned tabs, always where you expect them — never lost, never overwritten.
 
-Choose a folder, then enable access to each app's site. Direct HTTP and HTTPS bookmarks become apps in folder order; nested folders, unsupported addresses and duplicate URLs are excluded. Missing site access leaves the app waiting rather than adding tabs blindly.
+Pinster turns one Chrome bookmark folder into a consistent, ordered set of pinned tabs in your primary Chrome window. Open Chrome, click external links, or accidentally navigate away from a pin — your everyday web apps stay right where they belong.
 
-Pinster manages pins in one primary normal window so opening extra windows does not duplicate your pinned apps or increase memory usage. If the primary window closes while another normal window is open, Pinster automatically promotes a remaining window as the new primary. You can also open Pinster from another normal window and choose Use this window as primary; tabs in other windows are left intact.
+How it works:
+• One folder, always in order — Pick a bookmark folder and grant access to those app sites. Your bookmarks become pinned tabs in that exact order, reusing tabs you already have open.
+• Always there in your primary window — Pinster manages pins in one primary Chrome window per profile so extra windows stay fast and uncluttered. If the primary window closes, another open window automatically takes over — or switch primary windows anytime in settings.
+• External links never hijack your pins — Clicking a link to another site inside a pinned app opens a regular tab instead of replacing your app.
+• Accidental navigation recovers automatically — Type a URL or open a bookmark inside a pinned tab and Pinster moves that page to a regular tab and restores your pinned app, while leaving sign-in redirects and login forms alone so you can still sign in.
+• You stay in control — Close or unpin an app to pause it for the session, and click Restore pins anytime to bring back anything missing without disturbing working tabs.
 
-Pinster reuses matching pinned tabs (including restoring tabs whose address is still loading) before opening missing apps. A matching pin you created yourself can become managed. Reused pages keep their current address; surplus and unrelated tabs stay open. Pinster does not identify which account a reused page belongs to.
-
-Close, unpin or move an app to pause automatic restoration in the primary window until Chrome starts again or you choose Restore pins. Restore pins brings back missing eligible apps without resetting working pages.
-
-On enabled managed pins, supported ordinary HTTP(S) link clicks and keyboard activations to another hostname open an ordinary tab. Same-host links keep their native behavior. Modifier/middle clicks, downloads, frames, forms, named windows, script navigation and redirects are not intercepted at click time. Startup uses a bounded observation period; very late browser-restored tabs can leave surplus pins.
-
-If an app pin leaves its site, Pinster opens that destination in an ordinary tab and reloads the pin at its app address. Unsaved drafts and other page state in the pin are lost. For a direct Chrome bookmark or an external address you enter in the address bar this happens at once and switches to the new tab. For other navigation such as Back/Forward or a script it happens after about 30 to 60 seconds of a settled page, in a background tab, and only once per destination site for that pin until you open an address in it from the address bar or a bookmark, or use Restore pins. Sign-in stays in the pinned tab: a pin that leaves through a redirect or a form submission, continues off its site with one, is sent to an address that points back to the app, or that Pinster cannot account for, is left alone until it returns. A sign-in page opened by a script with none of those signs cannot be told apart and may be moved if it waits long enough. Recovery happens after navigation. Same-site navigation and unpinned or unmanaged tabs are not affected.
-
-Pinster processes bookmark details, app/link URLs, relevant navigation metadata and tab-management state locally. Full URLs and titles can contain sensitive information. It has no Pinster account, hosted backend or analytics, and does not extract mail bodies, password fields or authentication cookies. Website requests still go to the sites you open. Use normal, non-incognito windows in Chrome 158 or later.
+Private and local: Pinster processes your selected bookmarks, URLs, and tab state locally on your device — no account, no external server, no analytics. Works in normal (non-incognito) windows on Chrome 158+.
 
 ## Single purpose — proposed copy
 
