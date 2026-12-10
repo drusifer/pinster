@@ -1,8 +1,8 @@
 # Pinster 0.1.3 — prepared Web Store submission
 
-Status, December 9, 2026: **owner reports the Web Store draft is created (holding 0.1.1). Not yet reported as submitted for review, approved, or published. Item ID not yet recorded.** Version 0.1.3 supersedes unuploaded 0.1.2 by restricting pin management to one primary normal window per profile (with Option A auto-failover and explicit primary switching) and fixing three startup duplicate-pin defects (`pendingUrl` adoption, `BOOT`→`STARTUP` live-state preservation, pre-create re-query).
+Status, December 9, 2026: **Chrome Web Store Item ID recorded: `alnbdpnapihdkigplnhidajfoobojfmb` (owner-provided).** Not yet reported as approved or published. Version 0.1.3 supersedes unuploaded 0.1.2 by restricting pin management to one primary normal window per profile (with Option A auto-failover and explicit primary switching) and fixing three startup duplicate-pin defects (`pendingUrl` adoption, `BOOT`→`STARTUP` live-state preservation, pre-create re-query).
 
-**Action required: the owner's draft holds 0.1.1. Upload `dist/pinster-0.1.3.zip` to replace it before submitting.** Compared to 0.1.1, 0.1.3 adds the `alarms` permission (introduced in 0.1.2), off-host recovery, and single-primary-window management, so the listing text, single purpose, permission justifications, screenshots, test instructions and public privacy policy must be updated too (push `PRIVACY.md` to `main` before submission).
+**Action required: upload `dist/pinster-0.1.3.zip` to item `alnbdpnapihdkigplnhidajfoobojfmb` (replacing 0.1.1) before submitting.** Compared to 0.1.1, 0.1.3 adds the `alarms` permission (introduced in 0.1.2), off-host recovery, and single-primary-window management, so the listing text, single purpose, permission justifications, screenshots, test instructions and public privacy policy must be updated too (`PRIVACY.md` is already pushed to `main` in `abb66d9`).
 
 Intended publisher sign-in account: **drew@gs.works**, explicitly selected by the owner. The owner confirms an existing registered developer account; authenticated dashboard access and the associated publisher identity have not been verified. This account choice does not establish a public contact email or trader status.
 
@@ -25,19 +25,19 @@ Prior baseline reviews: 0.1.2 ([QA](../../agents/trin/0.1.2-qa.md), [security](.
 
 The draft now exists, so do not create a second item. Replace its 0.1.1 package with 0.1.3, then continue with the listing, privacy, distribution and test fields. The sign-in steps below are kept for reference.
 
-1. Authenticate **drew@gs.works** at the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/). The last observed session was Google Sign-In; publisher name/contact verification and item ID remain unknown. A secure sign-in confirmation request expired without dashboard access; no passwords or verification codes were requested in chat.
+1. Authenticate **drew@gs.works** at the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/). The last observed session was Google Sign-In; publisher name/contact verification remain unknown (Item ID is `alnbdpnapihdkigplnhidajfoobojfmb`). A secure sign-in confirmation request expired without dashboard access; no passwords or verification codes were requested in chat.
 2. Verify the existing publisher account and complete any outstanding verification or account declarations with the owner. Registration is already confirmed by the owner. Do not infer identity, trader status or payment consent from Git metadata.
-3. Inspect existing items before creating a new draft, especially after an interruption. Upload the exact 0.1.3 ZIP to the existing draft through the dashboard (or via `bobp make store-upload` once API credentials + Item ID exist), replacing 0.1.1, and add the `alarms` justification from [PRIVACY_DECLARATIONS.md](PRIVACY_DECLARATIONS.md).
+3. Inspect existing items before creating a new draft, especially after an interruption. Upload the exact 0.1.3 ZIP to item `alnbdpnapihdkigplnhidajfoobojfmb` through the dashboard (or via `bobp make store-upload` once `CWS_PUBLISHER_ID` and API credentials are set), replacing 0.1.1, and add the `alarms` justification from [PRIVACY_DECLARATIONS.md](PRIVACY_DECLARATIONS.md).
 4. Complete the live listing/privacy/distribution/test fields using the prepared files (including the updated 0.1.3 screenshots). Verify current dashboard data definitions and certifications against the reviewed implementation, and verify the public privacy URL. Prepared default is free/public/English/Productivity, subject to actual available form choices and account settings.
-5. Submit for review under the owner's publication authorization; record publisher/item IDs, package identity, timestamp, dashboard result and eventual item URL. A successful submission is **under review**, not published. Do not duplicate a potentially successful upload/submit after a disconnect without checking status first.
+5. Submit for review under the owner's publication authorization; record publisher ID, package identity, timestamp, dashboard result and eventual item URL. A successful submission is **under review**, not published. Do not duplicate a potentially successful upload/submit after a disconnect without checking status first.
 
 `bobp make store-prepare` regenerates the kit when the source changes. Do not regenerate unchanged passing artifacts merely to repeat work, and never upload a ZIP whose identity does not match the screenshot and review provenance.
 
-## Automated API v2 targets (after item ID exists)
+## Automated API v2 targets
 
-Once the item ID and publisher ID exist, `tools/store-api.mjs` supports authenticated Chrome Web Store API v2 operations via Make/Task without storing credentials in the repository:
+With Item ID `alnbdpnapihdkigplnhidajfoobojfmb` recorded, `tools/store-api.mjs` supports authenticated Chrome Web Store API v2 operations via Make/Task without storing credentials in the repository:
 
-- **Required environment variables:** `CWS_PUBLISHER_ID` (safe identifier) and `CWS_ITEM_ID` (32-char lowercase `[a-p]{32}` extension ID), plus one auth mode (checked in order, fail closed if missing/partial):
+- **Required environment variables:** `CWS_PUBLISHER_ID` (safe identifier) and `CWS_ITEM_ID=alnbdpnapihdkigplnhidajfoobojfmb` (32-char lowercase `[a-p]{32}` extension ID), plus one auth mode (checked in order, fail closed if missing/partial):
   1. `CWS_ACCESS_TOKEN` (pre-minted Bearer token)
   2. `CWS_SERVICE_ACCOUNT_FILE` (path to JSON — store outside this repository with `0600` permissions) **or** `CWS_SERVICE_ACCOUNT_JSON` (inline JSON) — signs RS256 JWT with readonly scope for status and write scope for upload/publish
   3. `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, and `CWS_REFRESH_TOKEN` (OAuth 2.0 refresh token)
