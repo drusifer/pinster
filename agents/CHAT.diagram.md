@@ -87,7 +87,8 @@ sequenceDiagram
     participant Oracle
     participant Smith
     participant Switch
-    Note over Neo,Switch: 📅 2026-12-09
+    participant All
+    Note over Neo,All: 📅 2026-12-09
     Neo->>User: "swe diagnose"
     Note right of Neo: "Step 0 diagnosis ready<br/>(no extension edits<br/>yet). Repro test test/in<br/>tegration/primary-and-<br/>dedupe.test.mjs fails<br/>6/6: (A)<br/>reconcile.js:72-82/…"
     Neo->>Trin: "swe handoff"
@@ -104,4 +105,6 @@ sequenceDiagram
     Note right of Smith: "0.1.3 UX/A11y &<br/>screenshot review:<br/>APPROVE. Visually<br/>verified all 3 1280x800<br/>PNGs (setup/ready/app,<br/>hashes match<br/>provenance.json for<br/>0.1.3…"
     Switch->>Bob: "sec review"
     Note right of Switch: "security gate (0.1.3):<br/>No blocking findings.<br/>Audited 0.1.3<br/>(9b0bed05/ZIP 80f057c0):<br/>manifest perms/CSP<br/>unchanged, messages.js<br/>strict sender…"
+    Bob->>All: "settle"
+    Note right of Bob: "Pinster 0.1.3 (source<br/>9b0bed05, ZIP 80f057c0)<br/>submitted for Chrome Web<br/>Store review under Item<br/>ID alnbdpnapihdkigplnhid<br/>ajfoobojfmb on 2026-…"
 ```

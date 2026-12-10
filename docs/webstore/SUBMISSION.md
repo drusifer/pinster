@@ -1,10 +1,10 @@
 # Pinster 0.1.3 — prepared Web Store submission
 
-Status, December 9, 2026: **Chrome Web Store Item ID recorded: `alnbdpnapihdkigplnhidajfoobojfmb` (owner-provided).** Not yet reported as approved or published. Version 0.1.3 supersedes unuploaded 0.1.2 by restricting pin management to one primary normal window per profile (with Option A auto-failover and explicit primary switching) and fixing three startup duplicate-pin defects (`pendingUrl` adoption, `BOOT`→`STARTUP` live-state preservation, pre-create re-query).
+Status, December 9, 2026: **Pinster `0.1.3` submitted for Chrome Web Store review** under Item ID **`alnbdpnapihdkigplnhidajfoobojfmb`** (owner completed ZIP upload, privacy declarations, store listing, and submission in the Developer Dashboard). **Current state: under review** — not yet approved or published by Chrome.
 
-**Action required: upload `dist/pinster-0.1.3.zip` to item `alnbdpnapihdkigplnhidajfoobojfmb` (replacing 0.1.1) before submitting.** Compared to 0.1.1, 0.1.3 adds the `alarms` permission (introduced in 0.1.2), off-host recovery, and single-primary-window management, so the listing text, single purpose, permission justifications, screenshots, test instructions and public privacy policy must be updated too (`PRIVACY.md` is already pushed to `main` in `abb66d9`).
+Version 0.1.3 supersedes unuploaded 0.1.2 (and replaces the earlier 0.1.1 draft) by restricting pin management to one primary normal window per profile (with Option A auto-failover and explicit primary switching) and fixing three startup duplicate-pin defects (`pendingUrl` adoption, `BOOT`→`STARTUP` live-state preservation, pre-create re-query). `PRIVACY.md` and the refreshed listing/submission kit are pushed to `origin/main`.
 
-Intended publisher sign-in account: **drew@gs.works**, explicitly selected by the owner. The owner confirms an existing registered developer account; authenticated dashboard access and the associated publisher identity have not been verified. This account choice does not establish a public contact email or trader status.
+Intended publisher sign-in account: **drew@gs.works**, explicitly selected by the owner. The owner confirms an existing registered developer account; authenticated dashboard access and the associated publisher identity have not been verified in this workspace. This account choice does not establish a public contact email or trader status.
 
 ## Prepared files
 

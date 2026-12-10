@@ -272,3 +272,12 @@ Staged hook correctly rejected fabricated credential; real index untouched
 [<small>2026-12-09 20:54:53</small>] [**make**]->[**all**] *build*:
  Build PASSED | make store-check | /var/home/drusifer/Projects/pinster/build/build.out
 Publisher registration/authentication, privacy URL/certifications, actual upload/review/publication are separate dashboard steps; not claimed here.
+
+---
+[<small>2026-12-09 21:18:39</small>] [**bob**]->[**all**] *settle*:
+ Pinster 0.1.3 (source 9b0bed05, ZIP 80f057c0) submitted for Chrome Web Store review under Item ID alnbdpnapihdkigplnhidajfoobojfmb on 2026-12-09 (under review; awaiting Chrome approval/publication). Docs/board settled; main synced with origin/main. why? Record submission and cleanly close the thread.
+
+---
+[<small>2026-12-09 21:18:39</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make store-check | /var/home/drusifer/Projects/pinster/build/build.out
+Publisher registration/authentication, privacy URL/certifications, actual upload/review/publication are separate dashboard steps; not claimed here.
