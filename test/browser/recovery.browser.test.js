@@ -80,6 +80,15 @@ test('address-bar entry, restore by reload, sign-in hold and alarm sweep after w
       while (!await check()) { assert(Date.now() < deadline, message); await delay(100); }
     };
     const tabCount = () => options.evaluate(async () => (await chrome.tabs.query({})).length);
+    const closeRecovered = () => options.evaluate(async prefix => {
+      const tabs = await chrome.tabs.query({ pinned: false });
+      const ids = [];
+      for (const tab of tabs) {
+        const frame = await chrome.webNavigation.getFrame({ tabId: tab.id, frameId: 0 }).catch(() => null);
+        if ((frame?.url || tab.url || '').startsWith(prefix)) ids.push(tab.id);
+      }
+      if (ids.length) await chrome.tabs.remove(ids);
+    }, `${external}/`);
 
     // The last pin is opened by Pinster and its app URL redirects to sign-in.
     let protectedId;
@@ -102,6 +111,7 @@ test('address-bar entry, restore by reload, sign-in hold and alarm sweep after w
     await addressBar(`${external}/page`);
     await recovered(pins.typed, `${external}/page`);
     assert.equal(await pins.typed.page.evaluate(() => window.draft ?? null), null, 'Restore reloads the app address');
+    await closeRecovered();
     console.log('Recovery fixture: address-bar external URL recovered PASS (CDP-emulated from_address_bar)');
 
     let before = await tabCount();
@@ -114,6 +124,7 @@ test('address-bar entry, restore by reload, sign-in hold and alarm sweep after w
     await pins.typed.page.goto(`${base}/typed`); await delay(500);
     await addressBar(`${external}/hop`);
     await recovered(pins.typed, `${external}/landed`);
+    await closeRecovered();
     console.log('Recovery fixture: entered external URL with server redirect recovered PASS');
 
     for (const [path, destination] of [['/replace', '/replace?r=1'], ['/hash', '/hash#top'], ['/meta', '/meta-done']]) {
@@ -122,6 +133,7 @@ test('address-bar entry, restore by reload, sign-in hold and alarm sweep after w
       await addressBar(`${external}${path}`);
       await recovered(pins.typed, `${external}${destination}`);
       assert.equal(await tabCount(), before + 1, `One tab for ${path}`);
+      await closeRecovered();
     }
     console.log('Recovery fixture: destinations rewriting their own address recovered PASS (replaceState, fragment replace, meta refresh)');
 
@@ -137,6 +149,7 @@ test('address-bar entry, restore by reload, sign-in hold and alarm sweep after w
       assert(made <= 1, `At most one tab for /race${wait}`);
       raced += made;
       if (made && url !== `${base}/typed`) stranded.push(`race${wait}: ${url}`);
+      await closeRecovered();
     }
     assert(raced > 0, 'At least one raced destination was opened');
     console.log(`Recovery fixture: ${raced} self-navigating destinations opened`);

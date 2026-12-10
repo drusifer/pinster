@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-04T17:36:46.454Z",
-  "version": "0.1.2",
-  "sourceHash": "cc5934c9ad13f236e685d75a65a58483521159127169b9bba4ba96e6067c56b0",
+  "generatedAt": "2026-12-10T00:56:48.526Z",
+  "version": "0.1.3",
+  "sourceHash": "9b0bed05069405b741b5f336924be2239d52532349dde7579d20604456f8d01c",
   "browser": "Chrome/158.0.8127.107",
   "viewport": [
     1280,
@@ -12,12 +12,12 @@
     {
       "file": "screenshot-01-setup.png",
       "detail": "Actual production optional-permission setup; demo bookmarks waiting for access. No prompt is shown.",
-      "sha256": "ab8e640259403b45df7b7ead4c7a028ba9a02a982135edd9236f2ad73172f99f"
+      "sha256": "b84a112e829a5bbfa4ca3248bc04ddec75927e3caa0f12eda3e5cc5cfd7e1c7a"
     },
     {
       "file": "screenshot-02-ready.png",
       "detail": "Actual shipped settings after fixture-only exact loopback grants; two managed apps available. Native permission prompt not represented.",
-      "sha256": "8196b83457d391c0afd90a86cc0067c5241b3726144bb1d1f3d84a353ad6dfae"
+      "sha256": "da371964010b1654cbfa8d9877110a7c056427520317a117e2bdd9713f095ce6"
     },
     {
       "file": "screenshot-03-app.png",

@@ -7,7 +7,9 @@
 
 ## Goal
 
-Make a selected bookmark folder the dependable set of app pins in each normal Chrome window. Keep supported external links from replacing the app, while respecting site access, deliberate user actions, and app-driven navigation.
+Make a selected bookmark folder the dependable set of app pins in **one primary normal Chrome window per profile** (with Option A auto-failover and explicit primary-window switching). Keep supported external links from replacing the app, while respecting site access, deliberate user actions, and app-driven navigation.
+
+> **0.1.3 amendment ([ADR-0006](DECISIONS.md#adr-0006-single-primary-normal-window-per-profile-and-startup-duplicate-pin-guards)):** Owner-approved `0.1.3` scopes managed pins to one primary normal window per profile (replacing multi-window replication and separate **Restore this window** / **Restore all windows** controls with **Restore pins** and **Use this window as primary** (`SET_PRIMARY_WINDOW`)), adds Option A auto-failover when the primary window closes, and adds startup duplicate-pin guards (B1 `pendingUrl` adoption, B2 `STARTUP` live binding/mutation preservation, B3 pre-create live re-query).
 
 ## Assumptions made for the owner
 
@@ -47,50 +49,50 @@ None newly introduced. The approved epic includes exact-host routing, adoption o
 
 ## STORY-PIN-02: Obtain ordered app pins
 
-**As a** person working in several browser windows,
-**I want** the configured apps pinned in a predictable order,
-**so that** I can find them without rebuilding my workspace.
+**As a** person working in Chrome,
+**I want** the configured apps pinned in a predictable order in my primary normal window without duplicating them into secondary windows,
+**so that** I can find them without rebuilding my workspace or multiplying web-app memory.
 
 ### Acceptance Criteria
 
-1. **AC-02.1** Given granted apps and existing normal non-incognito windows, when configuration is applied, then each window has one binding per unsuppressed retained definition, creating a missing app as an inactive pinned tab in that window.
-2. **AC-02.2** Given eligible existing pinned tabs, when adoption runs, then exact entry-URL matches are reserved first in folder order with leftmost candidates winning; remaining definitions take leftmost unused exact-host candidates one-to-one. Unpinned and cross-host tabs are not adopted.
+1. **AC-02.1** Given granted apps and normal non-incognito windows, when configuration is applied, then the **primary normal window** has one binding per unsuppressed retained definition, creating each missing app as an inactive pinned tab there, while secondary normal windows receive no automatic pins.
+2. **AC-02.2** Given eligible existing pinned tabs (including restoring/loading tabs whose `pendingUrl` matches), when adoption runs, then exact entry-URL matches are reserved first in folder order with leftmost candidates winning; remaining definitions take leftmost unused exact-host candidates one-to-one. Unpinned and cross-host tabs are not adopted.
 3. **AC-02.3** Given multiple matching pins, including manual pins and same-host accounts, when one is adopted, then its current URL/page state is preserved, surplus/nonmatching tabs remain open and unchanged, and status discloses reuse/ambiguous account identity; no tab is reset to force a match.
-4. **AC-02.4** Given unrelated manual pins, when configuration or Restore applies ordering, then managed pins follow folder order after unrelated pins, whose relative order is preserved.
+4. **AC-02.4** Given unrelated manual pins, when configuration, primary-window switch, or **Restore pins** applies ordering, then managed pins follow folder order after unrelated pins, whose relative order is preserved.
 5. **AC-02.5** Given an already satisfied app set, when reconciliation repeats or simultaneous relevant events arrive, then it creates no additional managed pins and never binds one tab to two definitions.
-6. **AC-02.6** Given incognito, popup, or app windows, when setup/reconciliation runs, then Pinster does not add, adopt, move, or navigate tabs there.
+6. **AC-02.6** Given secondary normal, incognito, popup, or app windows, when routine setup/reconciliation runs, then Pinster does not add, adopt, move, or navigate tabs there (unless a secondary normal window is promoted via Option A failover or **Use this window as primary**).
 
 ## STORY-PIN-03: Recover across windows and restarts
 
-**As a** person reopening Chrome or starting another window,
-**I want** my available apps restored without avoidable duplicate pins,
+**As a** person reopening Chrome, closing a window, or moving my workspace,
+**I want** my available apps restored in one primary window without avoidable duplicate pins,
 **so that** I can resume work without cleanup.
 
 ### Acceptance Criteria
 
-1. **AC-03.1** Given configured, granted apps, when a new normal window opens, then it obtains its own app set under 02's matching rules, independently of suppressions in other windows.
-2. **AC-03.2** Given browser startup with session restore enabled or disabled, when reconciliation runs, then it rediscovers matching pinned tabs before creating missing ones, without treating saved numeric tab IDs as proof of ownership.
+1. **AC-03.1** Given configured, granted apps and an active primary normal window, when a secondary normal window opens, then it stays unmanaged with no automatic pins. When the primary window closes (or starts closing) while another normal window is open, Option A auto-failover promotes one remaining normal window (preferring most matching granted pins including `pendingUrl`, then focused, then lowest window ID) and observes the bounded quiet period before creating missing apps.
+2. **AC-03.2** Given browser startup with session restore enabled or disabled, when reconciliation runs, then it rediscovers matching pinned tabs (including `pendingUrl`, preserving live bindings/mutations across `BOOT`→`STARTUP` races, and re-querying live tabs before each `tabs.create`) without treating saved numeric tab IDs as proof of ownership.
 3. **AC-03.3** Given recorded delayed-restoration and overlapping-window scenarios, when events settle, then repeated reconciliation has reused available matches without avoidable extra creations; late/surplus tabs are never deleted to hide a race. Failure leaves this criterion unaccepted, rather than broadening the claim.
-4. **AC-03.4** Given a worker stops during or between tab operations, when it resumes, then live tabs, bindings, and suppressions are recovered before further action; no app is recreated merely because worker memory was lost.
+4. **AC-03.4** Given a worker stops during or between tab operations, when it resumes, then `primaryWindowId`, live tabs, bindings, and suppressions are recovered before further action; no app is recreated merely because worker memory was lost.
 5. **AC-03.5** Given Chrome rejects a tab mutation, when reconciliation reports the result, then it shows partial/error status with a recovery action, preserves existing tabs, and rechecks actual state before retrying so recovery does not duplicate a completed operation.
 6. **AC-03.6** Given an extension reload/update or browser restart, when rediscovery completes, then status reflects actual matching/adoption results; an off-host authentication tab is not falsely identified as the original app and its URL is never reset.
 
 ## STORY-PIN-04: Keep control of pins and configuration
 
 **As a** person arranging my own workspace,
-**I want** Pinster to respect my tab and bookmark changes,
+**I want** Pinster to respect my tab, window, and bookmark changes,
 **so that** automatic restoration does not undo deliberate actions.
 
 ### Acceptance Criteria
 
-1. **AC-04.1** Given a managed pin, when I close or unpin it, then its binding is released and automatic recreation is suppressed in that window until browser startup or Restore; an unpinned tab remains open.
-2. **AC-04.2** Given a managed pin, when I move it to another normal window, then Pinster does not move it back, suppresses source-window recreation, and handles the destination under normal matching rules.
-3. **AC-04.3** Given manually rearranged tabs, when routine tab events occur, then Pinster does not continuously restore folder order; applying configuration or Restore may reapply that order. Pinster's own tab operations do not count as deliberate user suppression.
-4. **AC-04.4** Given suppressed/missing apps, when I choose Restore this window or all windows, then applicable suppressions clear and missing bindings/order reconcile only in the chosen scope, subject to site access; working app URLs/state are preserved.
+1. **AC-04.1** Given a managed pin in the primary window, when I close or unpin it, then its binding is released and automatic recreation is suppressed until browser startup, primary-window switch, or **Restore pins**; an unpinned tab remains open.
+2. **AC-04.2** Given a managed pin, when I move it to another normal window, then Pinster does not move it back and suppresses primary-window recreation until startup or **Restore pins**.
+3. **AC-04.3** Given manually rearranged tabs, when routine tab events occur, then Pinster does not continuously restore folder order; applying configuration, switching primary window, or **Restore pins** may reapply that order. Pinster's own tab operations do not count as deliberate user suppression.
+4. **AC-04.4** Given suppressed/missing apps or a non-primary normal window, when I choose **Restore pins**, then suppressions clear and missing bindings/order reconcile in the primary window (subject to site access, preserving working pages). When I open Settings from another normal window and choose **Use this window as primary** (`SET_PRIMARY_WINDOW`), management moves non-destructively to that window without closing, unpinning, or navigating tabs in the old primary, focus moves cleanly when the switch button hides, and status confirms the new primary window.
 5. **AC-04.5** Given a browser restart, when startup reconciliation runs, then prior session suppressions no longer prevent restoration; an ordinary worker restart does not clear them.
 6. **AC-04.6** Given bookmark removal, an entry-URL edit, or another source-folder selection, when configuration updates, then obsolete bindings/link intervention are released without closing, unpinning, or navigating their tabs, and new definitions reconcile safely under access/matching rules.
 7. **AC-04.7** Given a deleted/missing source folder, when Pinster detects it, then reconciliation pauses with a configuration error and reselection action, preserving all open tabs; valid reselection recovers under 01–02.
-8. **AC-04.8** Given folder reorder/addition or routine bookmark events, when configuration updates, then retained definitions/order reflect the folder while existing per-window suppressions still prevent routine recreation of suppressed apps.
+8. **AC-04.8** Given folder reorder/addition or routine bookmark events, when configuration updates, then retained definitions/order reflect the folder while existing suppressions still prevent routine recreation of suppressed apps.
 
 ## STORY-PIN-05: Follow supported links without replacing the app
 

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Pinster",
-  "version": "0.1.2",
-  "description": "Keep apps from one bookmark folder available as ordered pins in each normal Chrome window.",
+  "version": "0.1.3",
+  "description": "Keep apps from one bookmark folder available as ordered pins in your primary normal Chrome window.",
   "minimum_chrome_version": "158",
   "permissions": ["bookmarks", "storage", "scripting", "webNavigation", "alarms"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],

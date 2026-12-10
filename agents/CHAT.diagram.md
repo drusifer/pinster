@@ -2,6 +2,8 @@
 
 Auto-generated from `agents/CHAT.md` by `bobp chat-diagram`. Do not edit by hand — regenerate with `bobp chat-diagram` (or it regenerates automatically on every `bobp chat`).
 
+## 📅 2026-12-04
+
 ```mermaid
 %%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
 sequenceDiagram
@@ -35,7 +37,20 @@ sequenceDiagram
     Note right of Switch: "Starting *sec audit of<br/>Chrome Web Store API v2<br/>release pipeline<br/>(tools/store-api.mjs,<br/>Taskfile.yml,<br/>test/bootstrap/store-<br/>api.test.mjs, docs…"
     Switch->>Tank: "sec reject"
     Note right of Switch: "security gate (store-<br/>api): Blocked SEC-001<br/>(High). fetch defaults<br/>to redirect:'follow' on<br/>token/API calls (307/308<br/>forwards POST JWT/OAuth…"
-    Note over User,Bob: 📅 2026-12-05
+```
+
+## 📅 2026-12-05
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Tank
+    participant Trin
+    participant Switch
+    participant All
+    participant Bob
+    Note over Tank,Bob: 📅 2026-12-05
     Tank->>Trin: "devops fix"
     Note right of Tank: "Closed SEC-001<br/>(redirect: error on all<br/>fetchImpl calls, exact<br/>canonical Google<br/>token_uri paths with<br/>empty port/query/hash) +<br/>3 Low/Info har…"
     Tank->>Switch: "devops fix"
@@ -56,4 +71,37 @@ sequenceDiagram
     Note right of Tank: "Hardened<br/>verifyGitReleaseState<br/>per Trin's QA note:<br/>passed --untracked-<br/>files=all to git status<br/>--porcelain, stripped<br/>GIT_CONFIG*/GIT_CONFIG_…"
     Switch->>Bob: "handoff"
     Note right of Switch: "security gate (store-<br/>api): No blocking<br/>findings. Audited<br/>verifyGitReleaseState (+<br/>--untracked-files=all &<br/>GIT_CONFIG_* stripping),<br/>tests, T…"
+```
+
+## 📅 2026-12-09
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Neo
+    participant User
+    participant Trin
+    participant Morpheus
+    participant Bob
+    participant Oracle
+    participant Smith
+    participant Switch
+    Note over Neo,Switch: 📅 2026-12-09
+    Neo->>User: "swe diagnose"
+    Note right of Neo: "Step 0 diagnosis ready<br/>(no extension edits<br/>yet). Repro test test/in<br/>tegration/primary-and-<br/>dedupe.test.mjs fails<br/>6/6: (A)<br/>reconcile.js:72-82/…"
+    Neo->>Trin: "swe handoff"
+    Note right of Neo: "Step 1 *swe fix<br/>complete: primary-window<br/>pin scoping + Option A<br/>auto-failover (pins ><br/>focused > lowest ID),<br/>SET_PRIMARY_WINDOW,<br/>primary RES…"
+    Trin->>Morpheus: "qa handoff"
+    Note right of Trin: "Step 2 *qa uat PASS<br/>(automated scope) on<br/>primary-window scoping<br/>(Option A failover) &<br/>startup dedupe<br/>(B1/B2/B3). Gates PASS:<br/>lint, test 117…"
+    Morpheus->>Bob: "lead review"
+    Note right of Morpheus: "Step 3 *lead review<br/>APPROVE on primary-<br/>window scoping (Option A<br/>failover,<br/>SET_PRIMARY_WINDOW) &<br/>startup dedupe<br/>(B1/B2/B3). Invariants<br/>hold:…"
+    Neo->>Oracle: "swe handoff"
+    Note right of Neo: "0.1.3 polish complete:<br/>L1 deferred<br/>SET_PRIMARY_WINDOW<br/>invalidation until live-<br/>window check, L2 second-<br/>pass targets/appViews<br/>after B3 create…"
+    Neo->>Bob: "swe handoff"
+    Note right of Neo: "0.1.3 polish complete:<br/>L1 deferred<br/>SET_PRIMARY_WINDOW<br/>invalidation until live-<br/>window check, L2 second-<br/>pass targets/appViews<br/>after B3 create…"
+    Smith->>Bob: "user review"
+    Note right of Smith: "0.1.3 UX/A11y &<br/>screenshot review:<br/>APPROVE. Visually<br/>verified all 3 1280x800<br/>PNGs (setup/ready/app,<br/>hashes match<br/>provenance.json for<br/>0.1.3…"
+    Switch->>Bob: "sec review"
+    Note right of Switch: "security gate (0.1.3):<br/>No blocking findings.<br/>Audited 0.1.3<br/>(9b0bed05/ZIP 80f057c0):<br/>manifest perms/CSP<br/>unchanged, messages.js<br/>strict sender…"
 ```

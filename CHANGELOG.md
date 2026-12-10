@@ -2,11 +2,41 @@
 
 All notable changes to **Pinster** are documented in this file.
 
-> **Release & Validation Honesty Note:** Version `0.1.2` is a **reviewed local and Chrome Web Store release candidate** (`build/extension/` unpacked, `dist/pinster-0.1.2.zip` packaged). It has passed all Sprint 1 automated QA, security, architecture, clean SDLC conformance, documentation, and bounded Chrome for Testing (CFT 158) UX/UAT gates. Native Chrome Stable manual checks ([docs/MANUAL_VALIDATION.md](docs/MANUAL_VALIDATION.md)), git commit/push (including updated 0.1.2 [PRIVACY.md](PRIVACY.md)), and Chrome Web Store draft replacement/submission ([docs/webstore/SUBMISSION.md](docs/webstore/SUBMISSION.md)) remain pending owner actions and are **not** claimed as completed or published.
+> **Release & Validation Honesty Note:** Version `0.1.3` is a **local and Chrome Web Store release candidate** (`build/extension/` unpacked, `dist/pinster-0.1.3.zip` packaged) superseding unuploaded `0.1.2` and replacing the earlier `0.1.1` store draft. Automated developer gates (`lint`, `119/119` Node tests, `6 PASS / 0 FAIL / 1 opt-in SKIP` CFT `158.0.8127.107` browser tests, fresh `0.1.3` packaging and screenshots) pass; final independent QA (`@Trin`), security (`@Switch`), and UX/visual screenshot (`@Smith`) verification for `0.1.3` run immediately following this documentation pass. Native Chrome Stable manual checks ([docs/MANUAL_VALIDATION.md](docs/MANUAL_VALIDATION.md)), git commit/push (including updated `0.1.3` [PRIVACY.md](PRIVACY.md)), and Chrome Web Store upload/submission ([docs/webstore/SUBMISSION.md](docs/webstore/SUBMISSION.md)) remain pending owner actions and are **not** claimed as completed or published.
 
 ---
 
-## [0.1.2] — 2026-12-04 (Reviewed Candidate — Pending Owner Manual Checks & Web Store Upload)
+## [0.1.3] — 2026-12-09 (Candidate — Final 0.1.3 QA/Security/UX Verification & Owner Manual Checks Pending)
+
+### Changed
+- **Single primary normal window per profile ([ADR-0006](docs/DECISIONS.md#adr-0006-single-primary-normal-window-per-profile-and-startup-duplicate-pin-guards)):**
+  - Pinster now manages ordered app pins in **one primary normal Chrome window** per profile instead of replicating pins into every normal window, avoiding duplicate web-app memory load in secondary windows.
+  - **Option A auto-failover:** If the primary window closes (or starts closing) while another normal window is open, Pinster automatically promotes a remaining normal window by preferring: (1) most matching pins for granted apps (including `pendingUrl`), (2) focused window, (3) lowest window ID, waiting the bounded observation window (2s quiet / 10s max) before creating missing pins.
+  - **Explicit primary-window switch (`SET_PRIMARY_WINDOW`):** Opening Settings from a non-primary normal window shows **Use this window as primary** (`#set-primary`), which non-destructively moves management to that window (releasing old bindings without closing/unpinning/navigating tabs), moves keyboard focus cleanly to **Restore pins** (or **Refresh status** if disabled), and announces confirmation in `#feedback`.
+  - **Simplified restore action:** Settings now provides a single **Restore pins** button (`RESTORE { scope: 'primary' }`) instead of separate **Restore this window** / **Restore all windows** controls.
+  - **Manifest description:** Updated to `"Keep apps from one bookmark folder available as ordered pins in your primary normal Chrome window."` (same 5 required permissions `alarms`, `bookmarks`, `scripting`, `storage`, `webNavigation`; same optional host permissions `http://*/*`, `https://*/*`; minimum Chrome `158`).
+  - **Session state:** Added `primaryWindowId` to `storage.session` (`pinsterState`).
+
+### Fixed
+- **Startup duplicate-pin prevention ([ADR-0006](docs/DECISIONS.md#adr-0006-single-primary-normal-window-per-profile-and-startup-duplicate-pin-guards), [docs/LESSONS.md](docs/LESSONS.md)):**
+  - **B1 (`pendingUrl` adoption):** `candidateURL()` in `extension/core/matching.js` now inspects `tab.pendingUrl` when `tab.url` is empty, adopting restoring/loading pins before their final URL commits.
+  - **B2 (`BOOT` → `STARTUP` race):** `STARTUP` now preserves live `bindings`, `mutations`, and `primaryWindowId` (clearing only suppressions, startup observation, and recovery/link transient state) and reconciles with `suppressMissing: false`, preventing recreation of live or in-flight pins.
+  - **B3 (pre-create live re-query) & L2:** `reconcile()` re-queries live tabs and runs `adopt()` both before persisting `mutations[key] = 'issued'` and again after `await save()`, and builds status `appViews` and recovery/script `targets` in a second pass after the create loop.
+  - **L1 (deferred `SET_PRIMARY_WINDOW` invalidation):** `SET_PRIMARY_WINDOW` verifies the target window is live and non-closing before invalidating scripts/bindings.
+
+### Verified Artifacts & Evidence (Pre-Final-Gate)
+- **Runtime source SHA256:** `9b0bed05069405b741b5f336924be2239d52532349dde7579d20604456f8d01c`
+- **Package (`dist/pinster-0.1.3.zip`) SHA256:** `80f057c0d925f69ea9e0a1971d8856ea3c2b31e0f87fc5784edba51a115862b3` (19/19 byte-identical runtime entries)
+- **Screenshots (`assets/webstore/provenance.json`, CFT `158.0.8127.107`, 1280×800):**
+  - `screenshot-01-setup.png`: `b84a112e829a5bbfa4ca3248bc04ddec75927e3caa0f12eda3e5cc5cfd7e1c7a`
+  - `screenshot-02-ready.png`: `da371964010b1654cbfa8d9877110a7c056427520317a117e2bdd9713f095ce6`
+  - `screenshot-03-app.png`: `597e071106cc5cc8b582e3aadf82fd98e10c37f8c40acb664b35940aeb74100e`
+- **Automated gates so far:** `bobp make lint` PASS, `bobp make test` `119/119` PASS, `TMPDIR=/tmp bobp make test-browser` `6 PASS / 0 FAIL / 1 opt-in SKIP` (CFT `158.0.8127.107`), `bobp make package` & `bobp make store-screenshots` PASS.
+- **Pending:** Final `0.1.3` independent QA (`@Trin`), security (`@Switch`), and UX/visual screenshot (`@Smith`) verification; native Chrome Stable/Gmail manual checks ([docs/MANUAL_VALIDATION.md](docs/MANUAL_VALIDATION.md)); git commit/push; and Chrome Web Store draft replacement/submission ([docs/webstore/SUBMISSION.md](docs/webstore/SUBMISSION.md)).
+
+---
+
+## [0.1.2] — 2026-12-04 (Superseded by 0.1.3 Prior to Web Store Upload)
 
 ### Added
 - **Unified off-host pin recovery ([ADR-0005](docs/DECISIONS.md#adr-0005-recover-off-host-pins-keep-sign-in-in-the-pin)):**

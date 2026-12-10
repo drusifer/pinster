@@ -8,6 +8,10 @@ Runtime icons: extension/icons/icon-{16,32,48,128}.png. Store upload icon: asset
 
 `bobp make store-prepare` runs icons, package, screenshots and store-check. Checks require final manifest icon mappings, current version/permission listing and ZIP,1280×800 screenshots, PNG dimensions and matching source provenance. Assets must be reviewed visually before submission. The targets prepare files only; no upload/publisher account/fees/terms are automated.
 
+## 0.1.3 captures
+
+2026-12-09: `bobp make package` and `TMPDIR=/tmp bobp make store-screenshots` PASS (pinned CFT `158.0.8127.107`). All three recaptured `1280×800` PNGs (`screenshot-01-setup.png` `b84a112e…`, `screenshot-02-ready.png` `da371964…`, `screenshot-03-app.png` `597e0711…`) were visually inspected and approved by Smith (`APPROVE`). Runtime source SHA256 `9b0bed05069405b741b5f336924be2239d52532349dde7579d20604456f8d01c`; ZIP `dist/pinster-0.1.3.zip` SHA256 `80f057c0d925f69ea9e0a1971d8856ea3c2b31e0f87fc5784edba51a115862b3`.
+
 ## 0.1.2 captures
 
 2026-12-04, Neo: `bobp make store-prepare` then `store-check` PASS (pinned CFT 158.0.8127.107). Screenshots were recaptured from 0.1.2; they were not visually re-reviewed by Tank or Smith. Runtime source SHA256 `cc5934c9ad13f236e685d75a65a58483521159127169b9bba4ba96e6067c56b0`; ZIP `dist/pinster-0.1.2.zip` SHA256 `641a1047f51715c7a736ba60c9ea80c5065871d96fe7c4a7878a4ab2732c5492`. Independent 0.1.2 [QA](../../agents/trin/0.1.2-qa.md), [security](../../agents/switch/0.1.2-review.md), [lead review](../../agents/morpheus/0.1.2-review.md), and [Tank clean SDLC conformance](../../agents/tank/sdlc-check-0.1.2.md) subsequently verified `store-check` PASS and 19/19 byte-identical ZIP/source hashes; visual re-review of the recaptured 0.1.2 PNGs remains pending (Smith UAT).

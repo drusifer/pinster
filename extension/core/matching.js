@@ -1,4 +1,8 @@
-import { hostname, webURL } from './policy.js';
+import { webURL } from './policy.js';
+
+export function candidateURL(tab) {
+  return webURL(tab?.url) || webURL(tab?.pendingUrl);
+}
 
 export function matchPins(apps, tabs, reserved = new Set()) {
   const candidates = tabs.filter(tab => tab.pinned && !reserved.has(tab.id)).sort((a, b) => a.index - b.index);
@@ -6,8 +10,11 @@ export function matchPins(apps, tabs, reserved = new Set()) {
   for (const exact of [true, false]) {
     for (const app of apps) {
       if (result.has(app.key)) continue;
-      const tab = candidates.find(candidate => !used.has(candidate.id) && (exact
-        ? webURL(candidate.url)?.href === app.url : hostname(candidate.url) === app.host));
+      const tab = candidates.find(candidate => {
+        if (used.has(candidate.id)) return false;
+        const url = candidateURL(candidate);
+        return exact ? url?.href === app.url : url?.hostname === app.host;
+      });
       if (tab) { result.set(app.key, tab); used.add(tab.id); }
     }
   }

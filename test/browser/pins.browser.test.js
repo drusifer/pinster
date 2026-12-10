@@ -42,7 +42,7 @@ test('shipped optional-grant setup uses real input, reports exclusions and waits
     assert.equal(await fixture.worker.evaluate(async () => (await chrome.tabs.query({ pinned: true })).length), 0);
     assert.match(await page.$eval('body', e => e.textContent), /site-wide/i);
     assert.match(await page.$eval('body', e => e.textContent), /Supported link protection/i);
-    await page.focus('#restore-this'); await page.keyboard.press('Enter');
+    await page.focus('#restore'); await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.querySelector('#summary').textContent.includes('Waiting'));
     assert.equal(await fixture.worker.evaluate(async () => (await chrome.tabs.query({ pinned: true })).length), 0);
     console.log('Production optional manifest: real folder/Restore input and waiting/exclusions PASS. Native allow/deny/revoke prompt UX NOT RUN.');
@@ -85,7 +85,7 @@ test('real packaged source preserves reused app state and respects windows, supp
     assert.equal(current.apps[1].tabId, sourceTab.id); assert.equal(current.apps[1].reused, true);
     assert.notEqual(current.apps[0].tabId, ordinary.id);
     assert.deepEqual(await source.evaluate(() => [window.appSentinel, document.querySelector('#draft').value, location.pathname]), ['preserve-this', 'in-progress', '/b']);
-    await page.click('#restore-this');
+    await page.click('#restore');
     await page.waitForFunction(() => document.querySelector('#summary').textContent.includes('available'));
     let pins = await worker.evaluate(async id => (await chrome.tabs.query({ windowId: id, pinned: true })).map(t => t.id), sourceTab.windowId);
     assert.deepEqual(pins, [unrelated.id, current.apps[0].tabId, sourceTab.id]);
@@ -109,23 +109,47 @@ test('real packaged source preserves reused app state and respects windows, supp
     s = await status(); assert.equal(s.windows.find(w => w.id === sourceTab.windowId).apps[1].state, 'suppressed');
     assert.equal(await source.evaluate(() => window.appSentinel), 'preserve-this');
     const otherWindow = await worker.evaluate(() => chrome.windows.create({ type: 'normal', focused: false, url: 'about:blank' }));
-    await page.waitForFunction(async id => (await chrome.runtime.sendMessage({ type: 'GET_STATUS' })).status.windows.find(w => w.id === id)?.apps.every(a => a.state === 'available'), { timeout: 15000 }, otherWindow.id);
-    s = await status(); assert.equal(s.windows.find(w => w.id === sourceTab.windowId).apps[1].state, 'suppressed');
-    const movedId = s.windows.find(w => w.id === sourceTab.windowId).apps[0].tabId;
+    await new Promise(resolve => setTimeout(resolve, 2500));
+    s = await status();
+    assert.equal(s.primaryWindowId, sourceTab.windowId);
+    assert.equal(s.windows.length, 1);
+    assert.equal(s.windows[0].apps[1].state, 'suppressed');
+    assert.equal(await worker.evaluate(async id => (await chrome.tabs.query({ windowId: id, pinned: true })).length, otherWindow.id), 0);
+    const movedId = s.windows[0].apps[0].tabId;
     await worker.evaluate(async ({ id, windowId }) => chrome.tabs.move(id, { windowId, index: -1 }), { id: movedId, windowId: otherWindow.id });
     await page.waitForFunction(async id => (await chrome.runtime.sendMessage({ type: 'GET_STATUS' })).status.windows.find(w => w.id === id)?.apps[0].state === 'suppressed', {}, sourceTab.windowId);
     assert.equal(await worker.evaluate(async id => (await chrome.tabs.get(id)).windowId, movedId), otherWindow.id);
-    await page.focus('#restore-this'); await page.keyboard.press('Enter');
-    await page.waitForFunction(async id => (await chrome.runtime.sendMessage({ type: 'GET_STATUS' })).status.windows.find(w => w.id === id)?.apps[1].state === 'available', {}, sourceTab.windowId);
+    // Switch primary window via Options opened from the secondary window, then switch back without closing old pins.
+    const otherOptions = await browser.newPage();
+    await otherOptions.goto(`chrome-extension://${fixture.id}/ui/options.html?window=${otherWindow.id}`);
+    await otherOptions.waitForFunction(() => !document.querySelector('#set-primary').hidden && !document.querySelector('#set-primary').disabled);
+    await otherOptions.click('#set-primary');
+    await otherOptions.waitForFunction(async id => {
+      const r = await chrome.runtime.sendMessage({ type: 'GET_STATUS' });
+      return r.ok && r.status.primaryWindowId === id && r.status.windows[0]?.apps.every(a => a.state === 'available') && document.querySelector('#set-primary').hidden;
+    }, { timeout: 10000 }, otherWindow.id);
+    assert.deepEqual(await otherOptions.evaluate(() => [document.activeElement?.tagName, document.activeElement?.id]), ['BUTTON', 'restore']);
+    assert.equal(await otherOptions.$eval('#feedback', node => node.textContent), `Primary window set to window ${otherWindow.id}.`);
+    assert.equal(await source.evaluate(() => window.appSentinel), 'preserve-this');
+    await otherOptions.close();
+    await page.waitForFunction(() => !document.querySelector('#set-primary').hidden && !document.querySelector('#set-primary').disabled);
+    await page.focus('#set-primary');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(async id => {
+      const r = await chrome.runtime.sendMessage({ type: 'GET_STATUS' });
+      return r.ok && r.status.primaryWindowId === id && r.status.windows[0]?.apps.every(a => a.state === 'available') && document.querySelector('#set-primary').hidden;
+    }, { timeout: 10000 }, sourceTab.windowId);
+    assert.deepEqual(await page.evaluate(() => [document.activeElement?.tagName, document.activeElement?.id]), ['BUTTON', 'restore']);
+    assert.equal(await page.$eval('#feedback', node => node.textContent), `Primary window set to window ${sourceTab.windowId}.`);
     assert.equal(await source.evaluate(() => window.appSentinel), 'preserve-this');
     s = await status(); const created = s.windows.find(w => w.id === sourceTab.windowId).apps[1].tabId;
     assert.notEqual(created, sourceTab.id); // intentional unpin remains open and ordinary
     await worker.evaluate(async id => chrome.tabs.remove(id), created);
     await page.waitForFunction(async id => (await chrome.runtime.sendMessage({ type: 'GET_STATUS' })).status.windows.find(w => w.id === id)?.apps[1].state === 'suppressed', {}, sourceTab.windowId);
-    await page.click('#restore-all');
+    await page.focus('#restore'); await page.keyboard.press('Enter');
     await page.waitForFunction(async () => (await chrome.runtime.sendMessage({ type: 'GET_STATUS' })).status.windows.every(w => w.apps.every(a => a.state === 'available')));
     const popup = await worker.evaluate(() => chrome.windows.create({ type: 'popup', focused: false, url: 'about:blank' }));
-    await page.click('#restore-all');
+    await page.click('#restore');
     assert.equal(await worker.evaluate(async id => (await chrome.tabs.query({ windowId: id, pinned: true })).length, popup.id), 0);
     const before = await worker.evaluate(async () => (await chrome.tabs.query({})).map(t => [t.id, t.pinned]));
     await worker.evaluate(async id => chrome.bookmarks.removeTree(id), folder);

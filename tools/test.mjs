@@ -22,6 +22,8 @@ const product = (await Promise.all((browser ? ['browser'] : ['unit', 'integratio
 const files = [...bootstrap, ...product];
 assert(files.length > 0, 'No tests discovered; refusing empty success');
 console.log(`Bootstrap files: ${bootstrap.length}; product files: ${product.length}${product.length ? '' : ' — product tests NOT IMPLEMENTED; bootstrap evidence only'}`);
-const result = spawnSync(process.execPath, ['--test', ...process.argv.slice(3), ...files], { stdio: 'inherit' });
+const extra = process.argv.slice(3);
+const concurrency = browser && !extra.some(arg => arg.startsWith('--test-concurrency')) ? ['--test-concurrency=1'] : [];
+const result = spawnSync(process.execPath, ['--test', ...concurrency, ...extra, ...files], { stdio: 'inherit' });
 if (result.error) throw result.error;
 process.exitCode = result.status ?? 1;

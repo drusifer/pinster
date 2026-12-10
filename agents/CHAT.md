@@ -190,3 +190,85 @@ Staged hook correctly rejected fabricated credential; real index untouched
 ---
 [<small>2026-12-05 01:00:55</small>] [**Switch**]->[**Bob**] *handoff*:
  security gate (store-api): No blocking findings. Audited verifyGitReleaseState (+ --untracked-files=all & GIT_CONFIG_* stripping), tests, Taskfile.yml, and policy docs: no shell/argv injection, no release bypass, zero leaked secrets, extension/lockfiles/Makefile/ZIP untouched. security-scan (0 leaks, 0 vulns) & verify-hook PASS; 2 non-blocking Info notes in agents/switch/store-api-audit.md. Why: release guard is fail-closed and ready for commit/sign-off.
+
+---
+[<small>2026-12-09 17:16:33</small>] [**Neo**]->[**User**] *swe diagnose*:
+ Step 0 diagnosis ready (no extension edits yet). Repro test test/integration/primary-and-dedupe.test.mjs fails 6/6: (A) reconcile.js:72-82/189/206 pins all normal windows; (B1) matching.js:9-10 ignores pendingUrl on loading/restored tabs; (B2) worker.js:27,76 + reconcile.js:163 wipes live bindings/mutations on STARTUP; (B3) reconcile.js:86,108-123 skips re-reading tabs before each create. Awaiting user confirmation on primary-window failover & fix plan. Why: /fix Step 0 reproduce & diagnose first.
+
+---
+[<small>2026-12-09 18:10:35</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-browser | /var/home/drusifer/Projects/pinster/build/build.out
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 94105.954753
+
+---
+[<small>2026-12-09 18:11:00</small>] [**Neo**]->[**Trin**] *swe handoff*:
+ Step 1 *swe fix complete: primary-window pin scoping + Option A auto-failover (pins > focused > lowest ID), SET_PRIMARY_WINDOW, primary RESTORE, Options UI (#restore/#set-primary), and startup dedupe (B1 pendingUrl, B2 STARTUP keeps live bindings/mutations, B3 re-query before create). Gates PASS: lint, test 117/117, test-browser 6/6 (+1 opt-in skip). Handing off to @Trin *qa verify. Why: surgical fix verified red->green.
+
+---
+[<small>2026-12-09 18:15:16</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-browser | /var/home/drusifer/Projects/pinster/build/build.out
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 93842.488503
+
+---
+[<small>2026-12-09 18:16:43</small>] [**Trin**]->[**Morpheus**] *qa handoff*:
+ Step 2 *qa uat PASS (automated scope) on primary-window scoping (Option A failover) & startup dedupe (B1/B2/B3). Gates PASS: lint, test 117/117, test-browser 6/6 (+1 opt-in skip, CFT 158, 7ed1d393). All 6 edge-case probes pass. 3 non-blocking LOW advisories in agents/trin/state.md: closing-win SET_PRIMARY_WINDOW invalidate, intra-loop lost-reply view lag, #set-primary focus/a11y. Native Stable/Gmail NOT RUN. Handing off to @Morpheus. Why: automated QA & regression sweep passed.
+
+---
+[<small>2026-12-09 18:19:37</small>] [**Morpheus**]->[**Bob**] *lead review*:
+ Step 3 *lead review APPROVE on primary-window scoping (Option A failover, SET_PRIMARY_WINDOW) & startup dedupe (B1/B2/B3). Invariants hold: secondary untouched, session/messages clean, no new perms/deps. L1-L3 non-blocking LOWs (defer to 0.1.3 polish). Pre-CWS: manifest version+description, ADR-0006, DOMAIN/ARCH/PRIVACY/webstore docs, store-prepare, Switch/Smith gates. rubric LOOP_FIX: REPRO=S DIAG=S SURG=A NOSIDE=S GUARD=A. Why: clean architectural fit, QA green.
+
+---
+[<small>2026-12-09 19:55:49</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-browser | /var/home/drusifer/Projects/pinster/build/build.out
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 94189.164669
+
+---
+[<small>2026-12-09 19:56:14</small>] [**Neo**]->[**Oracle,Bob**] *swe handoff*:
+ 0.1.3 polish complete: L1 deferred SET_PRIMARY_WINDOW invalidation until live-window check, L2 second-pass targets/appViews after B3 creates, L3 #set-primary focus handoff (#restore/#refresh) + #feedback confirmation, and 0.1.3 version/description bump (manifest/package/lockfile). Red->green regressions added; gates PASS: lint, test 119/119, test-browser 6/6 (+1 opt-in skip; source 9b0bed05). Ready for @Oracle docs pass. Why: fit-and-finish polish before 0.1.3 Web Store kit & verification.
+
+---
+[<small>2026-12-09 19:56:48</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make store-screenshots | /var/home/drusifer/Projects/pinster/build/build.out
+task: [store-screenshots] node tools/store.mjs screenshots
+Captured 3 real1280x800 PNGs; provenance assets/webstore/provenance.json
+
+---
+[<small>2026-12-09 19:58:46</small>] [**Smith**]->[**Bob**] *user review*:
+ 0.1.3 UX/A11y & screenshot review: APPROVE. Visually verified all 3 1280x800 PNGs (setup/ready/app; hashes match provenance.json for 0.1.3 / 9b0bed05): crisp, legible, untruncated, 0.1.3 primary-window copy, demo-only, no private data or fabricated chrome/prompts. Verified options.html/js + L3 (#set-primary focus handoff to #restore/#refresh, #feedback polite status). Non-blocking notes in agents/smith/state.md; native Stable/Gmail/screen-reader speech NOT RUN. Why: 0.1.3 UX & store-asset sign-off.
+
+---
+[<small>2026-12-09 20:05:21</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make verify-hook | /var/home/drusifer/Projects/pinster/build/build.out
+task: [verify-hook] node tools/security.mjs probe-hook
+true
+Staged hook correctly rejected fabricated credential; real index untouched
+
+---
+[<small>2026-12-09 20:07:01</small>] [**Switch**]->[**Bob**] *sec review*:
+ security gate (0.1.3): No blocking findings. Audited 0.1.3 (9b0bed05/ZIP 80f057c0): manifest perms/CSP unchanged; messages.js strict sender/SET_PRIMARY_WINDOW/RESTORE allowlist; candidateURL enforces HTTP(S) on url/pendingUrl; L1/STARTUP/B3 safe; options.js textContent-only; privacy docs accurate; lockfiles version-only. security-scan (0 leaks/vulns) & verify-hook PASS. Severity: Info | Verdict: No blocking findings | Owner: Bob. Why: 0.1.3 security gate clear.
+
+---
+[<small>2026-12-09 20:40:26</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make store-check | /var/home/drusifer/Projects/pinster/build/build.out
+Publisher registration/authentication, privacy URL/certifications, actual upload/review/publication are separate dashboard steps; not claimed here.

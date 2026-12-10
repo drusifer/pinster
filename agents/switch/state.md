@@ -22,18 +22,23 @@
 - 2026-12-03 final 0.1.1 bookmark security/privacy/store-tooling review completed (`agents/switch/bookmark-release.md`, `reviews/2026-12-03-bookmark-release.md`): no blocking findings. Source `ca81d678797593ba6dc5ab54bb348f78b576e77eb97904f09cd40172c94914bb`, ZIP `163f95a9944ba5f6057089cf4416d5dfaeda42bfea47aa08d2bf46a34c500459`, 19 files.
 
 - 2026-12-04 0.1.2 security & privacy review completed (`agents/switch/0.1.2-review.md`): `security gate (0.1.2): No blocking findings` (source `cc5934c9`, ZIP `641a1047`, 19 files; updated `docs/webstore/PRIVACY_DECLARATIONS.md`).
-- 2026-12-05 CWS API v2 `SEC-001` & hardening re-audit completed (`agents/switch/store-api-audit.md`): `SEC-001` (High) verified fixed (`redirect: 'error'` on all 3 `fetchImpl` calls + exact canonical Google token URL pinning) plus control-char/escape/URL-encoded redaction and `assertRegularFile` symlink guard.
+- 2026-12-05 CWS API v2 `SEC-001` & Git release guard audit completed (`agents/switch/store-api-audit.md`): `security gate (store-api): No blocking findings`.
 
 ## Current Task
 
-**Status:** Completed (100%) `*sec audit` of fail-closed Git release guard (`verifyGitReleaseState` + `--untracked-files=all` + `GIT_CONFIG_*` env stripping) and merge-before-release policy diff (`tools/store-api.mjs`, `test/bootstrap/store-api.test.mjs`, `Taskfile.yml`, `agents/PROJECT.md`, `docs/SDLC.md`, `docs/webstore/SUBMISSION.md`, `README.md`) — **No blocking findings** (`security gate (store-api): No blocking findings`; `agents/switch/store-api-audit.md`).
-- **Injection & Git spoofing checks PASS:** `defaultRunGit` uses `execFileSync('git', staticArgs)` without shell; zero user-controlled argv or `--` injection; `Taskfile.yml` static; `sanitizedGitEnv()` strips `GIT_DIR`/`GIT_WORK_TREE`/`GIT_INDEX_FILE`/`GIT_COMMON_DIR`/`GIT_OBJECT_DIRECTORY`/`GIT_ALTERNATE_OBJECT_DIRECTORIES`/`GIT_CEILING_DIRECTORIES`/`GIT_CONFIG*`/`GIT_CONFIG_KEY_*`/`GIT_CONFIG_VALUE_*`; `status --porcelain --untracked-files=all` overrides repo/user `status.showUntrackedFiles=no`; control chars stripped on dirty paths/branch and SHAs regex-validated.
-- **Bypass resistance & guardrails PASS:** Enforced fail-closed in `preflight('upload'|'publish')`, `uploadPackage()`, and `publishItem()` before ZIP read or network calls; zero env-var bypass; `runGit` not CLI-injectable; read-only `store-status` cleanly exempted; `extension/` (`cc5934c9...`), `package.json`, `package-lock.json`, `Makefile`, `dist/pinster-0.1.2.zip` (`641a1047...`) verified untouched.
-- **Independent scans PASS (2026-12-05):** `bobp make security-scan` PASS (gitleaks 8.30.1: 8-commit history + ~41.92 KB working tree clean; `npm audit --audit-level=low`: 0 vulns); `bobp make verify-hook` PASS (real Git index empty); Trin QA PASS (106/106 Node tests). 2 non-blocking Info notes logged (strip all `GIT_*`+`CWS_*` in `sanitizedGitEnv()`; optional `--ignored -- extension` check). No open findings or accepted risks.
+**Status:** Completed (100%) independent `0.1.3` security review (`*sec review`) — **No blocking findings**.
+- **Verdict:** `security gate (0.1.3): No blocking findings` | `Severity: Info | Verdict: No blocking findings | Owner: Bob`
+- **Artifacts verified:** `dist/pinster-0.1.3.zip` (19 files, SHA256 `80f057c0d925f69ea9e0a1971d8856ea3c2b31e0f87fc5784edba51a115862b3`, matches `.sha256` sidecar), runtime source SHA256 `9b0bed05069405b741b5f336924be2239d52532349dde7579d20604456f8d01c` (`build/package.json` & `provenance.json`).
+- **Diff & code checks PASS (`git diff HEAD`):**
+  - `extension/manifest.json`: version (`0.1.2 -> 0.1.3`) + description only; permissions (`bookmarks`, `storage`, `scripting`, `webNavigation`, `alarms`), optional hosts (`http://*/*`, `https://*/*`), zero `host_permissions`, and strict CSP unchanged.
+  - `extension/background/messages.js` & `worker.js`: strict packaged `options.html` sender check; no page-accessible control commands; `SET_PRIMARY_WINDOW` validates integer `windowId` + live normal non-incognito window; `RESTORE` allows only `undefined`/`'primary'` and normalizes `{ scope: 'primary' }`.
+  - `extension/core/matching.js` & `extension/background/{reconcile,recovery,state}.js`: `candidateURL` filters both `url` and `pendingUrl` via `webURL` (HTTP(S)-only, no `*`; rejects `javascript:`/`data:`/`chrome:`/`file:`); L1 defers `SET_PRIMARY_WINDOW` invalidation until live non-closing normal window check succeeds inside the serialized queue, then invalidates (bumping `revision`/`globalRevision` and sending `PINSTER_INVALIDATE` to old pins) before releasing old bindings; `STARTUP` preserves live bindings/mutations/`primaryWindowId` without suppressing pruned stale bindings; Option A `selectPrimary` restricts to live normal non-incognito windows; B3 re-queries before persist-then-create with no blind replay.
+  - `extension/ui/options.{js,html}`: text-node / `textContent` / `new Option` only; zero dangerous sinks (`grep` across `extension/` clean); `#feedback` validates integer `primaryWindowId`.
+  - `PRIVACY.md` & `docs/webstore/PRIVACY_DECLARATIONS.md`: accurate 0.1.3 disclosures (`primaryWindowId`, `pendingUrl`, primary-window scope, matching hashes, no overclaims). Minor Info note: `PRIVACY_DECLARATIONS.md:11,54` still reference 0.1.2 Switch verdict / pending 0.1.3 gate.
+  - `package.json` & `package-lock.json`: version-only bump (`0.1.2 -> 0.1.3`), zero dependency changes.
+- **Independent scans PASS (2026-12-09):** `bobp make security-scan` PASS (gitleaks 8.30.1: history + ~125.23 KB working tree clean, 0 leaks; `npm audit --audit-level=low`: 0 vulns); `bobp make verify-hook` PASS (`.githooks/pre-commit` executable, `core.hooksPath=.githooks`, real Git index empty). Zero accepted risks or open findings.
 
 ## Next Steps
 
-1. Bob proceeds with commit/merge and Chrome Web Store API v2 release pipeline sign-off using Trin QA PASS (`agents/trin/store-api-qa.md`) and Switch clear gate (`agents/switch/store-api-audit.md`).
-2. Re-audit only if `tools/store-api.mjs`, `Taskfile.yml`, credential handling, or dependencies change before release.
-
-
+1. Bob proceeds with `0.1.3` release sign-off (optional doc polish: update `docs/webstore/PRIVACY_DECLARATIONS.md` lines 11/54 from 0.1.2 to 0.1.3 Switch verdict).
+2. Re-review only if `extension/`, `package*.json`, or privacy disclosures change before commit/upload.

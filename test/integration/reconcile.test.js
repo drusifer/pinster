@@ -53,22 +53,23 @@ test('hydration observes quiet startup, persists deadline, adopts before create 
   assert.equal(f.liveTabs[0].url, 'https://app.test/account');
 });
 
-test('worker restart keeps suppression; Restore scope and browser startup clear it', async () => {
+test('worker restart keeps suppression; primary Restore and browser startup clear it while secondary stays untouched', async () => {
   const f = fixture({ windows: [{ id: 1, type: 'normal' }, { id: 2, type: 'normal' }] }); let c = f.make();
   await c.dispatch('BOOT'); f.setTime(2000); await c.dispatch('TIMER');
-  assert.equal(f.calls.filter(call => call[0] === 'create').length, 2);
+  assert.equal(f.calls.filter(call => call[0] === 'create').length, 1);
+  assert.equal(f.liveTabs.filter(t => t.windowId === 2).length, 0);
   const first = f.liveTabs.find(t => t.windowId === 1);
   f.liveTabs.splice(f.liveTabs.indexOf(first), 1);
   await c.dispatch('TAB_REMOVED', { tabId: first.id, windowId: 1 });
   c = f.make(); await c.dispatch('BOOT');
   assert.equal((await c.status()).windows.find(w => w.id === 1).apps[0].state, 'suppressed');
-  await c.dispatch('RESTORE', { scope: 'this', windowId: 2 }); assert.equal(f.liveTabs.length, 1);
-  await c.dispatch('RESTORE', { scope: 'this', windowId: 1 }); assert.equal(f.liveTabs.length, 2);
+  await c.dispatch('RESTORE', { scope: 'primary' }); assert.equal(f.liveTabs.length, 1);
   const pin = f.liveTabs.find(t => t.windowId === 1); pin.pinned = false;
   await c.dispatch('TAB_UPDATED', { tabId: pin.id, change: { pinned: false }, tab: pin });
-  assert.equal(f.liveTabs.length, 2);
+  assert.equal(f.liveTabs.length, 1);
   await c.dispatch('STARTUP'); f.setTime(4000); await c.dispatch('TIMER');
-  assert.equal(f.liveTabs.length, 3); assert.equal(pin.pinned, false);
+  assert.equal(f.liveTabs.length, 2); assert.equal(pin.pinned, false);
+  assert.equal(f.liveTabs.filter(t => t.windowId === 2).length, 0);
 });
 
 test('denied hosts defer adoption/creation, revoked known off-host binding stays available', async () => {
@@ -91,7 +92,7 @@ test('two-pass reuse, unrelated pins, correct creation window, inactive pins and
   const apps = (await c.status()).windows[0].apps;
   assert.deepEqual(apps.map(a => a.tabId), [3, 1, 100]);
   assert.deepEqual(f.calls.find(call => call[0] === 'create')[1], { windowId: 1, url: 'https://app.test/c', pinned: true, active: false });
-  await c.dispatch('RESTORE', { scope: 'all' });
+  await c.dispatch('RESTORE', { scope: 'primary' });
   assert.deepEqual(f.liveTabs.filter(t => t.pinned).sort((a, b) => a.index - b.index).map(t => t.id), [2, 3, 1, 100]);
   const moves = f.calls.filter(call => call[0] === 'move').length;
   await c.dispatch('TAB_ACTIVITY', { windowId: 1 }); assert.equal(f.calls.filter(call => call[0] === 'move').length, moves);
@@ -102,12 +103,12 @@ test('unknown create is persisted before issue, reobserved after restart and nev
   const f = fixture(); let c = f.make(); const create = f.chrome.tabs.create;
   f.chrome.tabs.create = async options => { assert.equal(Object.values(f.data.session.pinsterState.mutations)[0].state, 'issued'); await create(options); throw new Error('Lost reply'); };
   await c.dispatch('BOOT'); f.setTime(2000); await c.dispatch('TIMER');
-  c = f.make(); await c.dispatch('BOOT'); await c.dispatch('RESTORE', { scope: 'all' });
+  c = f.make(); await c.dispatch('BOOT'); await c.dispatch('RESTORE', { scope: 'primary' });
   assert.equal(f.liveTabs.length, 1); assert.equal((await c.status()).windows[0].apps[0].tabId, 100);
   const g = fixture(); const d = g.make(); g.chrome.tabs.create = async () => { throw new Error('Unknown failure'); };
   await d.dispatch('BOOT'); g.setTime(2000); await d.dispatch('TIMER');
   const state = (await d.status()).windows[0].apps[0].state; assert.equal(state, 'uncertain');
-  await d.dispatch('RESTORE', { scope: 'all' }); assert.equal((await d.status()).windows[0].apps[0].state, 'uncertain');
+  await d.dispatch('RESTORE', { scope: 'primary' }); assert.equal((await d.status()).windows[0].apps[0].state, 'uncertain');
 });
 
 test('bookmark removal/edit/missing folder release ownership without changing existing tabs or suppression', async () => {
@@ -120,31 +121,38 @@ test('bookmark removal/edit/missing folder release ownership without changing ex
   assert.equal(Object.keys(f.data.session.pinsterState.bindings).length, 0); assert.deepEqual(f.liveTabs[0], original);
 });
 
-test('move suppresses source only; new-window observation has fixed maximum and excludes title churn', async () => {
+test('move out of primary suppresses primary and leaves secondary untouched; promoted-window observation has fixed maximum', async () => {
   const f = fixture(); const c = f.make(); await c.dispatch('BOOT'); f.setTime(2000); await c.dispatch('TIMER');
   const tab = f.liveTabs[0]; f.liveWindows.push({ id: 2, type: 'normal' });
   tab.windowId = 2;
   await c.dispatch('TAB_DETACHED', { tabId: tab.id, windowId: 1 });
   await c.dispatch('WINDOW_CREATED', { windowId: 2 });
-  const s = await c.status(); assert.equal(s.windows[0].apps[0].state, 'suppressed'); assert.equal(s.windows[1].apps[0].tabId, tab.id);
-  f.liveWindows.push({ id: 3, type: 'normal' }); await c.dispatch('WINDOW_CREATED', { windowId: 3 });
+  const s = await c.status();
+  assert.equal(s.windows.length, 1);
+  assert.equal(s.windows[0].id, 1);
+  assert.equal(s.windows[0].apps[0].state, 'suppressed');
+  assert.equal(f.liveTabs.filter(t => t.windowId === 2).length, 1);
+  assert.equal(f.liveTabs.filter(t => t.windowId === 1).length, 0);
+  // Closing primary promotes window 3 (when window 2 is closed too) with a fixed 10s maximum observation deadline.
+  f.liveWindows.splice(0, f.liveWindows.length, { id: 3, type: 'normal' });
+  f.liveTabs.length = 0;
+  await c.dispatch('WINDOW_REMOVED', { windowId: 1 });
   for (let time = 3500; time <= 11000; time += 1500) { f.setTime(time); await c.dispatch('TAB_ACTIVITY', { windowId: 3 }); }
   f.setTime(12000); await c.dispatch('TIMER'); assert.equal(f.liveTabs.filter(t => t.windowId === 3).length, 1);
-  assert.equal(f.liveTabs.filter(t => t.windowId === 1).length, 0);
 });
 
-test('delayed-source-detach preserves a moved pin already adopted by its destination', async () => {
+test('delayed-source-detach preserves a moved pin already adopted after primary switch', async () => {
   const f = fixture(); const c = f.make();
   await c.dispatch('BOOT'); f.setTime(2000); await c.dispatch('TIMER');
   const tab = f.liveTabs[0];
   f.liveWindows.push({ id: 2, type: 'normal' }); tab.windowId = 2;
-  await c.dispatch('WINDOW_CREATED', { windowId: 2 });
-  assert.equal((await c.status()).windows.find(w => w.id === 2).apps[0].tabId, tab.id);
+  await c.dispatch('SET_PRIMARY_WINDOW', { windowId: 2 });
+  assert.equal((await c.status()).windows[0].apps[0].tabId, tab.id);
   await c.dispatch('TAB_DETACHED', { tabId: tab.id, windowId: 1 });
   const status = await c.status();
-  assert.equal(status.windows.find(w => w.id === 1).apps[0].state, 'suppressed');
-  assert.equal(status.windows.find(w => w.id === 2).apps[0].tabId, tab.id);
-  assert.equal(status.windows.find(w => w.id === 2).apps[0].state, 'available');
+  assert.equal(status.primaryWindowId, 2);
+  assert.equal(status.windows[0].apps[0].tabId, tab.id);
+  assert.equal(status.windows[0].apps[0].state, 'available');
   assert.equal(f.liveTabs.length, 1);
 });
 
@@ -248,7 +256,7 @@ test('bookmark reorder keeps existing per-window suppression; regrant adopts bef
   assert.equal((await c.status()).windows[0].apps[1].state, 'suppressed'); assert.equal(f.liveTabs.length, 1);
   f.access.clear(); await c.dispatch('PERMISSIONS');
   f.liveTabs.push({ id: 99, windowId: 1, index: 1, pinned: true, url: 'https://app.test/a' });
-  await c.dispatch('RESTORE', { scope: 'all' });
+  await c.dispatch('RESTORE', { scope: 'primary' });
   assert.equal((await c.status()).windows[0].apps[1].state, 'waiting-access');
   f.access.add('app.test'); await c.dispatch('PERMISSIONS');
   assert.equal((await c.status()).windows[0].apps[1].tabId, 99); assert.equal(f.liveTabs.length, 2);
@@ -302,7 +310,7 @@ test('Restore lets the sweep move a pin to the same destination host again', asy
   await leave('one', 30000); await home('home-one', 60000); await leave('two', 150000);
   assert.deepEqual(f.created().map(call => call[1].active), [false]);
   await home('home-two', 180000);
-  await c.dispatch('RESTORE', { scope: 'this', windowId: 1 });
+  await c.dispatch('RESTORE', { scope: 'primary' });
   await leave('three', 270000);
   assert.equal(f.created().length, 2);
 });

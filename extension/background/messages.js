@@ -11,14 +11,15 @@ export async function handleUI(message, sender, chrome, controller) {
     if (!folder || folder.url) throw new Error('Choose a folder');
     return controller.dispatch('SELECT_FOLDER', { folderId: message.folderId });
   }
+  if (message.type === 'SET_PRIMARY_WINDOW') {
+    if (!Number.isInteger(message.windowId)) throw new Error('Choose a normal window');
+    const windows = await chrome.windows.getAll();
+    if (!windows.some(w => w.id === message.windowId && w.type === 'normal' && !w.incognito)) throw new Error('That normal window is no longer open');
+    return controller.dispatch('SET_PRIMARY_WINDOW', { windowId: message.windowId });
+  }
   if (message.type === 'RESTORE') {
-    if (!['this', 'all'].includes(message.scope)) throw new Error('Invalid Restore scope');
-    if (message.scope === 'this') {
-      if (!Number.isInteger(message.windowId)) throw new Error('Choose a normal window');
-      const windows = await chrome.windows.getAll();
-      if (!windows.some(w => w.id === message.windowId && w.type === 'normal' && !w.incognito)) throw new Error('That normal window is no longer open');
-    }
-    return controller.dispatch('RESTORE', { scope: message.scope, ...(message.scope === 'this' ? { windowId: message.windowId } : {}) });
+    if (message.scope !== undefined && message.scope !== 'primary') throw new Error('Invalid Restore scope');
+    return controller.dispatch('RESTORE', { scope: 'primary' });
   }
   throw new Error('Unknown command');
 }

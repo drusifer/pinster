@@ -85,7 +85,7 @@ export function createRecovery(chrome, env) {
       if (event === 'NAV_COMMITTED' && isUserEntry(detail)) bump(claims, detail.tabId);
       if (event === 'NAV_START') pending.add(detail.tabId);
       else pending.delete(detail.tabId);
-    } else if (['STARTUP', 'SELECT_FOLDER', 'BOOKMARKS', 'PERMISSIONS', 'WINDOW_REMOVED'].includes(event)) globalRevision++;
+    } else if (['STARTUP', 'SELECT_FOLDER', 'BOOKMARKS', 'PERMISSIONS', 'WINDOW_REMOVED', 'SET_PRIMARY_WINDOW'].includes(event)) globalRevision++;
     else if (['TAB_REMOVED', 'TAB_DETACHED', 'TAB_REPLACED', 'TABS'].includes(event) || (event === 'TAB_UPDATED' && 'pinned' in detail.change)) {
       const id = detail.oldId ?? detail.tabId;
       bump(revisions, id); bump(claims, id);

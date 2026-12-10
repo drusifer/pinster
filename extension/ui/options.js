@@ -28,6 +28,7 @@ async function folders() {
 function render(status) {
   latest = status;
   const activeHost = document.activeElement?.dataset.host;
+  const focusSetPrimary = document.activeElement === element('set-primary');
   element('configuration').textContent = status.configurationError || (status.folderId ? `Source: ${status.folderTitle || 'Selected folder'}` : 'Choose a folder to start.');
   if (status.folderId && !element('folder').value) element('folder').value = status.folderId;
   const windows = status.windows, entries = windows.flatMap(win => win.apps);
@@ -35,7 +36,8 @@ function render(status) {
   const waiting = entries.filter(app => app.state === 'waiting-access').length;
   element('summary').textContent = !status.folderId ? 'Setup is waiting for a bookmark folder.'
     : status.configurationError ? 'Setup paused. Select another folder.'
-    : `${available} of ${entries.length} apps available across ${windows.length} normal window${windows.length === 1 ? '' : 's'}.${waiting ? ` Waiting for site access for ${waiting} app${waiting === 1 ? '' : 's'}.` : ''}${entries.some(app => app.state === 'observing') ? ' Waiting for restored tabs to settle.' : ''}${entries.some(app => app.state === 'suppressed') ? ' Some apps are suppressed until startup or Restore.' : ''}${entries.some(app => app.state === 'uncertain') ? ' Some openings could not be confirmed; check your tabs.' : ''}`;
+    : !windows.length ? 'No primary normal window is open.'
+    : `${available} of ${entries.length} apps available in the primary window.${waiting ? ` Waiting for site access for ${waiting} app${waiting === 1 ? '' : 's'}.` : ''}${entries.some(app => app.state === 'observing') ? ' Waiting for restored tabs to settle.' : ''}${entries.some(app => app.state === 'suppressed') ? ' Some apps are suppressed until startup or Restore.' : ''}${entries.some(app => app.state === 'uncertain') ? ' Some openings could not be confirmed; check your tabs.' : ''}`;
   if (status.error) element('feedback').textContent = status.error;
   const list = document.createDocumentFragment();
   for (const host of new Set(status.apps.map(app => app.host))) {
@@ -54,7 +56,7 @@ function render(status) {
     }
   }
   for (const win of windows) {
-    list.append(text('h3', `Window ${win.id}${win.id === sourceWindow ? ' — this window' : ''}`));
+    list.append(text('h3', `Primary window (${win.id})${win.id === sourceWindow ? ' — this window' : ''}`));
     const ul = document.createElement('ul');
     for (const app of win.apps) {
       const labels = { available: 'Available', suppressed: 'Suppressed until startup or Restore', 'waiting-access': 'Waiting for site access', uncertain: 'Opening could not be confirmed — check your tabs', observing: 'Waiting for restored tabs', missing: 'Missing — use Restore' };
@@ -66,18 +68,42 @@ function render(status) {
   if (activeHost) [...element('apps').querySelectorAll('button')].find(button => button.dataset.host === activeHost)?.focus();
   element('exclusions').replaceChildren(...status.exclusions.map(item => text('li', `${item.title}: ${item.reason}`)));
   if (!status.exclusions.length) element('exclusions').append(text('li', 'No excluded entries.'));
-  const validWindow = windows.some(win => win.id === sourceWindow);
-  element('restore-this').disabled = !validWindow || !status.folderId || Boolean(status.configurationError);
-  element('restore-all').disabled = !status.folderId || Boolean(status.configurationError);
-  element('window-label').textContent = validWindow ? `“This window” means normal window ${sourceWindow}, where Pinster was opened.` : 'The source window is unavailable. Use Restore all windows or reopen Pinster from a normal window.';
+  const primaryId = status.primaryWindowId ?? windows[0]?.id ?? null;
+  const normalIds = Array.isArray(status.normalWindowIds) ? status.normalWindowIds : windows.map(win => win.id);
+  const sourceIsNormal = Number.isInteger(sourceWindow) && normalIds.includes(sourceWindow);
+  const sourceIsPrimary = sourceIsNormal && primaryId === sourceWindow;
+  const hasFolder = Boolean(status.folderId) && !status.configurationError;
+  element('restore').disabled = !hasFolder || primaryId === null;
+  const canSetPrimary = sourceIsNormal && !sourceIsPrimary;
+  element('set-primary').hidden = !canSetPrimary;
+  element('set-primary').disabled = !canSetPrimary;
+  if (focusSetPrimary && !canSetPrimary) (element('restore').disabled ? element('refresh') : element('restore')).focus();
+  element('window-label').textContent = primaryId === null
+    ? 'No normal Chrome window is available to act as the primary window.'
+    : sourceIsPrimary
+      ? `Primary window: window ${primaryId} (this window).`
+      : sourceIsNormal
+        ? `Primary window: window ${primaryId}. You opened Pinster from normal window ${sourceWindow}.`
+        : `Primary window: window ${primaryId}. Reopen Pinster from a normal window to switch the primary window.`;
 }
 
 element('setup').addEventListener('submit', event => {
   event.preventDefault(); element('feedback').textContent = '';
   command({ type: 'SELECT_FOLDER', folderId: element('folder').value }).catch(showError);
 });
-element('restore-this').addEventListener('click', () => command({ type: 'RESTORE', scope: 'this', windowId: sourceWindow }).catch(showError));
-element('restore-all').addEventListener('click', () => command({ type: 'RESTORE', scope: 'all' }).catch(showError));
+element('restore').addEventListener('click', () => command({ type: 'RESTORE', scope: 'primary' }).catch(showError));
+element('set-primary').addEventListener('click', () => {
+  element('feedback').textContent = '';
+  const focusSetPrimary = document.activeElement === element('set-primary');
+  command({ type: 'SET_PRIMARY_WINDOW', windowId: sourceWindow }).then(status => {
+    if (!status.error && Number.isInteger(status.primaryWindowId)) {
+      element('feedback').textContent = `Primary window set to window ${status.primaryWindowId}.`;
+    }
+    if (focusSetPrimary && document.activeElement === document.body && (element('set-primary').hidden || element('set-primary').disabled)) {
+      (element('restore').disabled ? element('refresh') : element('restore')).focus();
+    }
+  }).catch(showError);
+});
 element('refresh').addEventListener('click', () => { element('feedback').textContent = ''; command({ type: 'GET_STATUS' }).then(folders).catch(showError); });
 chrome.runtime.onMessage.addListener((message, sender) => {
   if (sender.id !== chrome.runtime.id) return;
